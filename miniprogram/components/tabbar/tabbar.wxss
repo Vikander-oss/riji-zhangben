@@ -1,0 +1,38 @@
+.tb {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 120;
+  display: flex;
+  background: #ffffff;
+  border-top: 1rpx solid #e9ebf0;
+  box-shadow: 0 -2rpx 12rpx rgba(16, 24, 40, 0.04);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tb-item {
+  flex: 1;
+  height: 104rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.tb-ico {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.tb-txt {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  line-height: 1;
+  color: #8a8f99;
+}
+
+.tb-item.on .tb-txt {
+  color: #3f6bf5;
+  font-weight: 600;
+}

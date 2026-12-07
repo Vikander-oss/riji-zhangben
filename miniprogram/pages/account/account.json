@@ -1,0 +1,5 @@
+{
+  "navigationBarTitleText": "账本",
+  "enablePullDownRefresh": false,
+  "usingComponents": { "tabbar": "/components/tabbar/tabbar" }
+}

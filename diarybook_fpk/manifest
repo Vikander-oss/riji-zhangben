@@ -1,0 +1,14 @@
+appname               = diarybook
+version = 1.20.16
+display_name          = 日记账本
+desc                  = 捡起每天的光：一页日记，一笔账。文字和账目都存在自己家的 NAS 上，不上传第三方，没有广场、没有好友，只给自己和家人用。
+platform              = x86
+source                = thirdparty
+maintainer            = YZ
+distributor           = YZ
+ctl_stop              = true
+install_dep_apps      =
+desktop_uidir         = ui
+desktop_applaunchname = diarybook.Application
+service_port          = 8650
+checkport             = false

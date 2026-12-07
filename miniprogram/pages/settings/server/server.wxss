@@ -1,0 +1,5 @@
+@import "../../mine/mine.wxss";
+
+.wrap {
+  padding-bottom: 60rpx;
+}

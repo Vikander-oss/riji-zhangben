@@ -1,0 +1,51 @@
+@import "../../mine/mine.wxss";
+
+.wrap {
+  padding-bottom: 60rpx;
+}
+
+.seg {
+  display: flex;
+  gap: 12rpx;
+  padding: 24rpx 24rpx 0;
+}
+
+.seg-item {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  border-radius: 14rpx;
+  background: #fff;
+  color: var(--text-3);
+  font-size: 26rpx;
+  border: 1rpx solid rgba(0, 0, 0, 0.06);
+}
+
+.seg-item.on {
+  color: var(--text-1);
+  font-weight: 600;
+  border-color: var(--primary);
+}
+
+.seg-count {
+  margin-left: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+/* 提前多久：8 个档位排两行，每行 4 个，文字不折行 */
+.ahead-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.ahead-wrap .cal {
+  flex: 0 0 calc((100% - 36rpx) / 4);
+  width: calc((100% - 36rpx) / 4);
+  margin-right: 0;
+  height: 62rpx;
+  line-height: 62rpx;
+  font-size: 24rpx;
+  white-space: nowrap;
+}

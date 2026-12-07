@@ -1,0 +1,33 @@
+<view class="wrap">
+  <view class="card">
+    <view class="card-title"><text>连接这台 NAS</text></view>
+    <view class="kv">
+      <text class="k">当前地址</text>
+      <text class="v">{{baseUrl}}</text>
+    </view>
+
+    <view class="kv" bindtap="testConn">
+      <text class="k">连接测试</text>
+      <text class="v link">{{testing ? '测试中…' : '点这里测一下'}} ›</text>
+    </view>
+    <view class="kv" bindtap="toggleBase">
+      <text class="k">修改地址</text>
+      <text class="v link">{{showBase ? '收起' : '去修改'}} ›</text>
+    </view>
+
+    <view class="edit-box" wx:if="{{showBase}}">
+      <input class="input" value="{{baseInput}}" bindinput="onBaseInput" placeholder="https://域名:端口（不要带路径）" />
+      <view class="edit-btns">
+        <view class="btn btn-ghost small" bindtap="saveBase">保存</view>
+        <view class="btn btn-plain small" bindtap="resetBase">恢复默认</view>
+      </view>
+      <view class="hint">
+        小程序真机只认微信公众平台里登记过的 HTTPS 域名和端口，端口必须完全一致；修改地址后会清掉登录状态，需要重新登录。
+      </view>
+    </view>
+
+    <view class="hint">
+      当前是纯直连模式：日记、账本、纪念日、提醒参数都直接存在你自己的 NAS 上，不经过任何第三方服务器。
+    </view>
+  </view>
+</view>

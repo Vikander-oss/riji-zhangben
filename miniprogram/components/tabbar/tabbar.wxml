@@ -1,0 +1,12 @@
+<view class="tb">
+  <view
+    wx:for="{{items}}"
+    wx:key="key"
+    class="tb-item {{active === item.key ? 'on' : ''}}"
+    data-key="{{item.key}}"
+    bindtap="go"
+  >
+    <image class="tb-ico" src="/images/{{active === item.key ? item.on : item.off}}"></image>
+    <text class="tb-txt">{{item.text}}</text>
+  </view>
+</view>

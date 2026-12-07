@@ -1,0 +1,80 @@
+<view class="login-wrap">
+  <view class="brand">
+    <view class="brand-title">拾光手账</view>
+    <view class="brand-sub">数据存在你自己的 NAS 上</view>
+  </view>
+
+  <view wx:if="{{loginMsg}}" class="login-msg">{{loginMsg}}</view>
+
+  <view class="device-card">
+    <view class="device-head">
+      <view class="device-name">{{activeName || '我的 NAS'}}</view>
+      <view class="device-actions">
+        <text class="base-edit" bindtap="toggleServers">{{showServers ? '收起' : '切换 / 新增'}}</text>
+      </view>
+    </view>
+    <view class="device-url">{{baseUrl || '还没有设置服务器地址'}}</view>
+
+    <view class="device-status">
+      <view class="dot {{connState === 'on' ? 'on' : (connState === 'off' ? 'off' : '')}}"></view>
+      <text>{{connText}}</text>
+    </view>
+
+    <view class="device-test-row">
+      <view class="mini-btn" bindtap="testConn">{{testing ? '测试中…' : '测试连接'}}</view>
+      <view wx:if="{{testMsg}}" class="test-msg {{testOk ? 'ok' : 'warn'}}">{{testMsg}}</view>
+    </view>
+
+    <view wx:if="{{showServers}}" class="bind-form">
+      <view class="field-label mt">已保存的服务器</view>
+      <view wx:for="{{devices}}" wx:key="id" class="srv-row">
+        <view class="srv-main" data-id="{{item.id}}" bindtap="pickDevice">
+          <view class="srv-name">{{item.name || item.base}}<text wx:if="{{item.id === activeId}}" class="srv-cur">当前</text></view>
+          <view class="srv-url">{{item.base}}</view>
+        </view>
+        <text wx:if="{{devices.length > 1}}" class="srv-del" data-id="{{item.id}}" data-name="{{item.name || item.base}}" bindtap="deleteDevice">删除</text>
+      </view>
+
+      <view class="field-label mt">新增 / 修改地址</view>
+      <input class="input" value="{{baseInput}}" bindinput="onBaseInput" placeholder="https://域名:端口（不要带路径）" />
+      <view class="edit-btns">
+        <view class="btn btn-ghost small" bindtap="saveServer">{{saving ? '保存中…' : '保存并使用'}}</view>
+        <view class="btn btn-plain small" bindtap="resetServer">恢复默认</view>
+      </view>
+      <view class="hint">
+        只填 https 的域名和端口，不要带路径。地址必须已经加进微信公众平台的「request 合法域名」，端口要完全一致，否则真机连不上。
+      </view>
+    </view>
+  </view>
+
+  <view class="form">
+    <view class="field-label mt">用户名</view>
+    <input class="input" value="{{username}}" bindinput="onUser" placeholder="2-20 位，可用中文、字母、数字、_ . -" />
+
+    <view class="field-label mt">密码</view>
+    <input class="input" password="{{true}}" value="{{password}}" bindinput="onPwd" placeholder="{{mode === 'register' ? '自己设一个密码' : '首次密码见 NAS「初始密码.txt」'}}" confirm-type="done" bindconfirm="onConfirm" />
+
+    <block wx:if="{{mode === 'register'}}">
+      <view class="field-label mt">邀请码</view>
+      <input class="input code-input" value="{{regInvite}}" maxlength="12" bindinput="onRegInvite" placeholder="向这台 NAS 的 admin 索取" />
+      <view class="field-label mt">昵称（可选）</view>
+      <input class="input" value="{{regName}}" bindinput="onRegName" placeholder="比如：妈妈、小宇" />
+      <view class="hint">邀请码由这台 NAS 的 admin 在网页端「邀请码管理」生成，默认 7 天轮换一次；admin 账号登录不需要邀请码。</view>
+    </block>
+
+    <view wx:if="{{mode === 'login'}}" class="remember-row" bindtap="onRemember">
+      <view class="checkbox {{remember ? 'on' : ''}}">{{remember ? '✓' : ''}}</view>
+      <text>记住账号（30 天内免登录，不保存密码）</text>
+    </view>
+
+    <view wx:if="{{mode === 'login'}}" class="btn btn-primary login-btn" bindtap="doLogin">{{loading ? '登录中…' : '登录'}}</view>
+    <view wx:else class="btn btn-primary login-btn" bindtap="doRegister">{{loading ? '注册中…' : '注册并登录'}}</view>
+
+    <view class="switch-line" bindtap="toggleMode">
+      <text wx:if="{{mode === 'login'}}">没有账号？注册新账号</text>
+      <text wx:else>已有账号？返回登录</text>
+    </view>
+
+    <view class="tip">{{mode === 'register' ? '注册后这个账号有自己独立的日记、账本和纪念日，家人之间互不可见。' : '没有 token 或 token 失效才会停在这里；已登录会直接进主页。'}}</view>
+  </view>
+</view>

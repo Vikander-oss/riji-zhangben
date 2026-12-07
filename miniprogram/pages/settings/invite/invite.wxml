@@ -1,0 +1,41 @@
+<view class="wrap">
+  <view class="card">
+    <view class="card-title">
+      <text>邀请码</text>
+      <text class="card-aside">7 天有效</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="hint">正在取邀请码…</view>
+
+    <view wx:if="{{!loading && errMsg}}" class="hint err">{{errMsg}}</view>
+
+    <block wx:if="{{!loading && !errMsg}}">
+      <view class="iv-code-box" bindtap="copyCode">
+        <text class="iv-code">{{code}}</text>
+        <text class="iv-copy">点击复制</text>
+      </view>
+
+      <view class="iv-meta">
+        <view class="iv-line">
+          <text class="iv-k">剩余有效</text>
+          <text class="iv-v {{days === 0 ? 'warn' : ''}}">{{remainText}}</text>
+        </view>
+        <view class="iv-line">
+          <text class="iv-k">到期时间</text>
+          <text class="iv-v">{{expireText || '—'}}</text>
+        </view>
+        <view class="iv-line">
+          <text class="iv-k">已被使用</text>
+          <text class="iv-v">{{usedCount}} 次</text>
+        </view>
+      </view>
+
+      <view class="btn btn-primary iv-btn {{rotating ? 'off' : ''}}" bindtap="rotate">{{rotating ? '换码中…' : '换一个新邀请码'}}</view>
+
+      <view class="hint">
+        新用户在这台 NAS 的登录页填邀请码就能注册账号；一个码 7 天内有效、注册次数不限。
+        换码后旧码立刻失效，已注册的人不受影响。
+      </view>
+    </block>
+  </view>
+</view>

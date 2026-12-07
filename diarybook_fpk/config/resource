@@ -1,0 +1,18 @@
+{
+  "data-share": {
+    "shares": [
+      {
+        "name": "diarybook",
+        "permission": {
+          "rw": ["diarybook"]
+        }
+      },
+      {
+        "name": "diarybook/data",
+        "permission": {
+          "rw": ["diarybook"]
+        }
+      }
+    ]
+  }
+}

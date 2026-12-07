@@ -1,0 +1,77 @@
+@import "../../mine/mine.wxss";
+
+.wrap {
+  padding-bottom: 60rpx;
+}
+
+.card-aside {
+  font-size: 22rpx;
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.hint.err {
+  color: var(--red);
+}
+
+.iv-code-box {
+  margin: 18rpx 0 22rpx;
+  padding: 34rpx 20rpx 26rpx;
+  background: #f7f8fa;
+  border-radius: 16rpx;
+  text-align: center;
+}
+
+.iv-code {
+  display: block;
+  font-size: 60rpx;
+  font-weight: 700;
+  letter-spacing: 10rpx;
+  color: var(--text-1);
+  font-family: Menlo, Consolas, monospace;
+}
+
+.iv-copy {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: var(--blue);
+}
+
+.iv-meta {
+  border-top: 1rpx solid var(--line);
+}
+
+.iv-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.iv-k {
+  font-size: 26rpx;
+  color: var(--text-2);
+}
+
+.iv-v {
+  font-size: 26rpx;
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.iv-v.warn {
+  color: var(--red);
+}
+
+.iv-btn {
+  margin-top: 26rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  font-size: 28rpx;
+}
+
+.iv-btn.off {
+  opacity: 0.6;
+}

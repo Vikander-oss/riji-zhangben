@@ -1,0 +1,73 @@
+<view class="wrap">
+  <view class="card">
+    <view class="card-title">
+      <text>账本</text>
+      <view class="link" bindtap="addBook">＋ 新建</view>
+    </view>
+    <view wx:if="{{booksLoading && !books.length}}" class="hint">正在加载…</view>
+    <view wx:if="{{!booksLoading && !books.length}}" class="hint">还没有账本数据</view>
+    <view class="bk-row {{dragIdx === index ? 'dragging' : ''}}"
+          style="transform: translateY({{dragIdx === index ? dragDy : (shifts[index] || 0)}}px);"
+          wx:for="{{books}}" wx:key="name">
+      <view class="bk-drag"
+            data-idx="{{index}}"
+            bindtap="onGripTap"
+            catchtouchstart="onGripStart"
+            catchtouchmove="onGripMove"
+            catchtouchend="onGripEnd"
+            catchtouchcancel="onGripCancel">
+        <view class="grip-tri up"></view>
+        <view class="grip-bar"></view>
+        <view class="grip-tri down"></view>
+      </view>
+      <view class="bk-main">
+        <view class="bk-name-line">
+          <text class="bk-name">{{item.name}}</text>
+          <text class="bk-tag" wx:if="{{item.builtin}}">内置</text>
+        </view>
+        <text class="bk-sub">{{item.count}} 笔 · 收 {{item.income}} · 支 {{item.expense}}</text>
+        <text class="bk-sub" wx:if="{{item.keywords}}">自动关键词：{{item.keywords}}</text>
+      </view>
+      <view class="bk-ops" wx:if="{{!item.builtin}}">
+        <view class="op" data-name="{{item.name}}" bindtap="renameBook">改名</view>
+        <view class="op warn" data-name="{{item.name}}" bindtap="deleteBook">删除</view>
+      </view>
+    </view>
+    <view class="hint">
+      生活账本 / 人情账本 是内置的，不能改名删除；自建账本可改名、删除，删掉时名下账目退回生活账本。
+      排序：按住账本左边的上下三角拖动，其余账本会自动让出位置；或点一下三角选「上移 / 下移 / 移到最前 / 移到最后」。记一笔页的账本切换条也按这个顺序排。
+    </view>
+  </view>
+
+  <!-- 分类候选：增 / 删 / 改名，历史账目不动 -->
+  <view class="card">
+    <view class="card-title">
+      <text>记账分类</text>
+    </view>
+    <view class="cseg">
+      <view class="cseg-btn {{ckind === 'expense' ? 'on-ex' : ''}}" data-kind="expense" bindtap="switchCatKind">支出分类</view>
+      <view class="cseg-btn {{ckind === 'income' ? 'on-in' : ''}}" data-kind="income" bindtap="switchCatKind">收入分类</view>
+    </view>
+
+    <view class="cat-add">
+      <input class="input" placeholder="新分类，例如 宠物 / 油费 / 学杂费" maxlength="12" value="{{newCatName}}" bindinput="onNewCatInput" />
+      <view class="btn btn-primary cat-add-btn" bindtap="addCat">添加</view>
+    </view>
+
+    <view wx:if="{{catLoading && !cats.length}}" class="hint">正在加载…</view>
+    <view wx:if="{{!catLoading && !cats.length}}" class="hint">还没有分类，先加一个</view>
+    <view class="cat-row" wx:for="{{cats}}" wx:key="id">
+      <view class="cat-main">
+        <text class="cat-name">{{item.name}}</text>
+        <text class="cat-cnt">{{item.count}} 笔</text>
+      </view>
+      <view class="cat-ops">
+        <view class="op" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="renameCat">改名</view>
+        <view class="op warn" data-id="{{item.id}}" data-name="{{item.name}}" data-count="{{item.count}}" bindtap="deleteCat">删除</view>
+      </view>
+    </view>
+    <view class="hint">
+      手打的新分类记完账会自动进候选；改名会把已记的账目一起换成新名字；删除只去掉候选，历史账目还是原来的分类名。
+    </view>
+  </view>
+</view>

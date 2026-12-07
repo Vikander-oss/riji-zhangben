@@ -1,0 +1,26 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/diary/diary",
+    "pages/account/account",
+    "pages/mine/mine",
+    "pages/settings/server/server",
+    "pages/settings/books/books",
+    "pages/settings/anniv/anniv",
+    "pages/settings/reminder/reminder",
+    "pages/settings/cats/cats",
+    "pages/settings/invite/invite"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "拾光手账",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f6f8",
+    "backgroundTextStyle": "dark"
+  },
+  "usingComponents": {},
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

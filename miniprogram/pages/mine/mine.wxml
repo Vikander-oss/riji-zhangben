@@ -1,0 +1,88 @@
+<view class="wrap">
+  <view class="hero">
+    <view class="hero-name">{{username || '未登录'}}</view>
+    <view class="hero-sub">日记 {{diaryCount}} 篇 · 账目 {{accountCount}} 笔</view>
+    <view class="hero-money">
+      <text class="hm-in">收 {{totalIncome}}</text>
+      <text class="hm-ex">支 {{totalExpense}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>设置</text></view>
+
+    <view class="kv" bindtap="goServer">
+      <text class="k">服务器</text>
+      <text class="v link">{{baseUrl}} ›</text>
+    </view>
+
+    <view class="kv" bindtap="goBooks">
+      <text class="k">账本</text>
+      <text class="v link">新建 / 改名 / 删除 ›</text>
+    </view>
+
+    <view class="kv" bindtap="goAnniv">
+      <text class="k">生日 / 纪念日</text>
+      <text class="v link">名单与提醒时间 ›</text>
+    </view>
+
+    <view class="kv" bindtap="goReminder">
+      <text class="k">推送提醒设置</text>
+      <text class="v link">开关 / 时间 / 订阅 / 微信参数 ›</text>
+    </view>
+
+    <view class="kv" bindtap="goInvite">
+      <text class="k">邀请码</text>
+      <text class="v link">查看 / 换新码（管理员） ›</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>账号</text></view>
+    <view class="kv">
+      <text class="k">当前账号</text>
+      <text class="v">{{username || '-'}}</text>
+    </view>
+    <view class="kv">
+      <text class="k">昵称</text>
+      <text class="v">{{accountName || '-'}}</text>
+    </view>
+    <view class="kv" bindtap="togglePwd">
+      <text class="k">修改密码</text>
+      <text class="v link">{{showPwd ? '收起' : '去修改'}} ›</text>
+    </view>
+
+    <view class="edit-box" wx:if="{{showPwd}}">
+      <view class="field-label">当前密码</view>
+      <input class="input" password="{{true}}" value="{{oldPwd}}" bindinput="onOldPwd" placeholder="必填" />
+      <view class="field-label mt">新密码（不填则不改）</view>
+      <input class="input" password="{{true}}" value="{{newPwd}}" bindinput="onNewPwd" placeholder="可留空" />
+      <view class="field-label mt">新账号（不填则不换）</view>
+      <input class="input" value="{{newName}}" bindinput="onNewName" placeholder="可留空" />
+      <view class="edit-btns">
+        <view class="btn btn-primary small" bindtap="savePwd">{{saving ? '保存中…' : '保存'}}</view>
+      </view>
+    </view>
+
+    <view class="kv" bindtap="doLogout">
+      <text class="k">退出登录</text>
+      <text class="v link">切换账号 ›</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>关于</text></view>
+    <view class="kv">
+      <text class="k">服务端版本</text>
+      <text class="v">{{version || '-'}}</text>
+    </view>
+    <view class="kv">
+      <text class="k">日记起始</text>
+      <text class="v">{{firstDiary || '-'}}</text>
+    </view>
+  </view>
+
+  <view class="foot">数据存在你自己的 NAS 上，小程序只做展示与录入。</view>
+</view>
+
+<tabbar active="mine" />

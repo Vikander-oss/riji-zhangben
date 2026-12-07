@@ -1,0 +1,4 @@
+{
+  "navigationBarTitleText": "拾光手账",
+  "usingComponents": { "tabbar": "/components/tabbar/tabbar" }
+}

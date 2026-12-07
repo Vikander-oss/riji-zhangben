@@ -1,0 +1,24 @@
+@import "../../mine/mine.wxss";
+
+.wrap {
+  padding-bottom: 60rpx;
+}
+
+.diag-row {
+  padding: 12rpx 0;
+  border-top: 1rpx solid #f0f1f5;
+}
+
+.diag-name {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.diag-detail {
+  display: block;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #6b7280;
+  word-break: break-all;
+}

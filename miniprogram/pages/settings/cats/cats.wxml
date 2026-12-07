@@ -1,0 +1,44 @@
+<view class="wrap">
+  <view class="card">
+    <view class="card-title">
+      <text>记账分类</text>
+      <text class="card-aside">{{manual ? '手动顺序' : '按常用排'}}</text>
+    </view>
+    <view class="cseg">
+      <view class="cseg-btn {{kind === 'expense' ? 'on-ex' : ''}}" data-kind="expense" bindtap="switchKind">支出分类</view>
+      <view class="cseg-btn {{kind === 'income' ? 'on-in' : ''}}" data-kind="income" bindtap="switchKind">收入分类</view>
+    </view>
+
+    <view class="cat-add">
+      <input class="input" placeholder="新分类，例如 宠物 / 油费 / 学杂费" maxlength="12" value="{{newName}}" bindinput="onNewName" />
+      <view class="btn btn-primary cat-add-btn" bindtap="addCat">添加</view>
+    </view>
+
+    <view wx:if="{{loading && !cats.length}}" class="hint">正在加载…</view>
+    <view wx:if="{{!loading && !cats.length}}" class="hint">还没有分类，先加一个</view>
+
+    <view class="cat-row" wx:for="{{cats}}" wx:key="id">
+      <view class="ord">
+        <view class="ord-btn {{index === 0 ? 'off' : ''}}" data-id="{{item.id}}" data-dir="-1" bindtap="moveCat">↑</view>
+        <view class="ord-btn {{index === cats.length - 1 ? 'off' : ''}}" data-id="{{item.id}}" data-dir="1" bindtap="moveCat">↓</view>
+      </view>
+      <view class="cat-main">
+        <text class="cat-name">{{item.name}}</text>
+        <text class="cat-cnt">{{item.count}} 笔</text>
+      </view>
+      <view class="cat-ops">
+        <view class="op" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="renameCat">改名</view>
+        <view class="op warn" data-id="{{item.id}}" data-name="{{item.name}}" data-count="{{item.count}}" bindtap="deleteCat">删除</view>
+      </view>
+    </view>
+
+    <view class="cat-foot" wx:if="{{cats.length > 1}}">
+      <view class="btn btn-plain foot-btn" bindtap="resetOrder">恢复按常用排序</view>
+      <text class="foot-tip">{{manual ? '现在是手动顺序，点 ↑ ↓ 调完自动保存' : '现在按记账笔数自动排，点 ↑ ↓ 可改手动顺序'}}</text>
+    </view>
+
+    <view class="hint">
+      改完返回上一页，记一笔里的分类就按新顺序出现；删除只去掉候选项，老账目还是原来的分类名。
+    </view>
+  </view>
+</view>

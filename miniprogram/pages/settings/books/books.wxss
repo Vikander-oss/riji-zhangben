@@ -1,0 +1,167 @@
+@import "../../mine/mine.wxss";
+
+.wrap {
+  padding-bottom: 60rpx;
+}
+
+/* 账本排序手柄（1.20.15）：上下三角 + 中间横线，浅灰胶囊底，按下高亮
+   1.20.15 比上一版收小一圈：50×76rpx */
+.bk-drag {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2rpx;
+  width: 50rpx;
+  height: 76rpx;
+  margin-right: 16rpx;
+  border-radius: 11rpx;
+  background: #f3f5f9;
+  align-self: center;
+  transition: background .15s ease, box-shadow .15s ease;
+}
+
+.grip-tri {
+  width: 0;
+  height: 0;
+  border-left: 13rpx solid transparent;
+  border-right: 13rpx solid transparent;
+  transition: border-color .15s ease;
+}
+
+.grip-tri.up {
+  border-bottom: 19rpx solid #7f8899;
+}
+
+.grip-tri.down {
+  border-top: 19rpx solid #7f8899;
+}
+
+.grip-bar {
+  width: 30rpx;
+  height: 4rpx;
+  border-radius: 1rpx;
+  background: #7f8899;
+  margin: 2rpx 0;
+  transition: background .15s ease, width .15s ease;
+}
+
+.bk-drag:active,
+.bk-row.dragging .bk-drag {
+  background: #e8f0ff;
+  box-shadow: 0 2rpx 8rpx rgba(47, 111, 237, 0.18);
+}
+
+.bk-drag:active .grip-tri.up,
+.bk-row.dragging .grip-tri.up {
+  border-bottom-color: var(--primary, #2f6fed);
+}
+
+.bk-drag:active .grip-tri.down,
+.bk-row.dragging .grip-tri.down {
+  border-top-color: var(--primary, #2f6fed);
+}
+
+.bk-drag:active .grip-bar,
+.bk-row.dragging .grip-bar {
+  background: var(--primary, #2f6fed);
+}
+
+/* 让位动画：其余账本平滑上移/下移给被拖行腾位置（1.20.15） */
+.bk-row {
+  transition: transform .18s ease;
+}
+
+.bk-row.dragging {
+  background: #fff;
+  border-radius: 12rpx;
+  box-shadow: 0 10rpx 24rpx rgba(31, 45, 61, 0.16);
+  z-index: 9;
+  position: relative;
+  transform-origin: center center;
+  /* 被拖的行必须跟手，去掉位移过渡 */
+  transition: box-shadow .15s ease, background .15s ease;
+}
+
+/* 分类候选（1.20.0） */
+.cseg {
+  display: flex;
+  background: #f2f3f5;
+  border-radius: 14rpx;
+  padding: 6rpx;
+  margin-bottom: 18rpx;
+}
+
+.cseg-btn {
+  flex: 1;
+  text-align: center;
+  height: 64rpx;
+  line-height: 64rpx;
+  font-size: 26rpx;
+  color: var(--text-2);
+  border-radius: 10rpx;
+}
+
+.cseg-btn.on-ex {
+  background: #fff;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.cseg-btn.on-in {
+  background: #fff;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.cat-add {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.cat-add .input {
+  flex: 1;
+}
+
+.cat-add-btn {
+  width: 150rpx;
+  height: 84rpx;
+  margin-left: 14rpx;
+  flex: none;
+}
+
+.cat-row {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 4rpx;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.cat-row:last-child {
+  border-bottom: none;
+}
+
+.cat-main {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.cat-name {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.cat-cnt {
+  font-size: 21rpx;
+  color: var(--text-3);
+  margin-left: 14rpx;
+}
+
+.cat-ops {
+  display: flex;
+  flex: none;
+}

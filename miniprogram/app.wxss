@@ -1,0 +1,119 @@
+page {
+  --primary: #3f6bf5;
+  --primary-soft: #eef2ff;
+  --text: #1f2329;
+  --text-2: #646a73;
+  --text-3: #8f959e;
+  --line: #e8eaee;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --green: #12a150;
+  --red: #e04848;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 28rpx;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+input,
+textarea,
+scroll-view {
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin: 0 24rpx 24rpx;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+
+.muted {
+  color: var(--text-3);
+  font-size: 24rpx;
+}
+
+.empty {
+  padding: 60rpx 0;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 26rpx;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.btn-plain {
+  background: #f2f3f5;
+  color: var(--text-2);
+}
+
+.btn:active {
+  opacity: 0.85;
+}
+
+.input {
+  height: 84rpx;
+  background: #f7f8fa;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+}
+
+.field-label {
+  font-size: 26rpx;
+  color: var(--text-2);
+  margin-bottom: 12rpx;
+}
+
+.toast-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+}
+
+.toast-box {
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 26rpx;
+  padding: 20rpx 32rpx;
+  border-radius: 12rpx;
+  max-width: 520rpx;
+  text-align: center;
+}
