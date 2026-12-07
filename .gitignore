@@ -1,0 +1,26 @@
+# 依赖与构建产物
+node_modules/
+__pycache__/
+*.pyc
+
+# 编辑器与系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 本地配置与密钥
+project.private.config.json
+*.local.js
+*.local.json
+*.bak
+*.bak*
+*.log
+
+# 数据库与临时文件
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+tmp/
+temp/
