@@ -1,0 +1,318 @@
+<view class="wrap">
+  <!-- ① 搜索：全部账本、全部年份 -->
+  <view class="search-row">
+    <input
+      class="search-input"
+      placeholder="搜索分类 / 备注 / 账本 / 金额（全部账本、所有年份）"
+      value="{{keyword}}"
+      confirm-type="search"
+      bindinput="onKeyword"
+    />
+    <view class="search-clear" wx:if="{{keyword}}" bindtap="clearKeyword">×</view>
+  </view>
+
+  <!-- ② 账本选择 -->
+  <scroll-view class="chips" scroll-x="{{true}}" show-scrollbar="{{false}}">
+    <view
+      wx:for="{{books}}"
+      wx:key="name"
+      class="chip {{book === item.name ? 'chip-on' : ''}}"
+      data-name="{{item.name}}"
+      bindtap="pickBook"
+    >{{item.label}}<text class="chip-cnt">{{item.count}}</text></view>
+    <view class="chip chip-add" bindtap="openBookNew">＋ 新账本</view>
+  </scroll-view>
+
+  <view class="loading-tip" wx:if="{{loading}}">正在加载…</view>
+  <view class="loading-tip err" wx:if="{{loadError}}">{{loadError}}</view>
+
+  <!-- 搜索结果：只显示结果，统计与年汇总先让位 -->
+  <block wx:if="{{searching}}">
+    <view class="card">
+      <view class="card-title">
+        <text>搜索结果</text>
+        <text class="muted">共 {{searchTotal}} 笔</text>
+      </view>
+      <view wx:if="{{!searchGroups.length}}" class="empty">没有匹配的账目</view>
+      <view class="dgroup" wx:for="{{searchGroups}}" wx:key="date" wx:for-item="g">
+        <view class="dhead">
+          <text class="ddate">{{g.dateText}}</text>
+          <text class="dweek">{{g.week}}</text>
+          <view class="dsum">
+            <text wx:if="{{g.incText}}" class="in">{{g.incText}}</text>
+            <text wx:if="{{g.expText}}" class="ex">{{g.expText}}</text>
+          </view>
+        </view>
+        <view class="drow" wx:for="{{g.rows}}" wx:key="id" wx:for-item="r" data-id="{{r.id}}" bindtap="viewRecord">
+          <view class="dico {{r.amountClass}}">{{r.icon}}</view>
+          <view class="dmain">
+            <view class="dcat">{{r.category}}</view>
+            <view class="dsub">{{r.remark ? r.remark + ' · ' : ''}}{{r.book}}{{r.time ? ' · ' + r.time : ''}}</view>
+          </view>
+          <text class="damt {{r.amountClass}}">{{r.amountText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- ③ 所选账本的全部账目统计 -->
+    <view class="stats">
+      <view class="st">
+        <view class="st-val in">{{sum.income}}</view>
+        <view class="st-key">收入</view>
+      </view>
+      <view class="st">
+        <view class="st-val ex">{{sum.expense}}</view>
+        <view class="st-key">支出</view>
+      </view>
+      <view class="st">
+        <view class="st-val {{sum.balanceClass}}">{{sum.balance}}</view>
+        <view class="st-key">结余</view>
+      </view>
+      <view class="st">
+        <view class="st-val">{{sum.count}}</view>
+        <view class="st-key">笔数</view>
+      </view>
+    </view>
+    <view class="sum-bar">
+      <text class="sum-cap">{{book === 'all' ? '全部账本' : book}} · 全部账目（不分年份）</text>
+      <view class="add-btn" bindtap="openEditor">
+        <text class="add-plus">＋</text>
+        <text>记一笔</text>
+      </view>
+    </view>
+
+    <!-- ④ 按年汇总：点年展开 12 个月，点月看该月明细 -->
+    <view class="card">
+      <view class="card-title">
+        <text>按年汇总</text>
+        <text class="muted">点年份展开，点月份看明细</text>
+      </view>
+      <view wx:if="{{!years.length}}" class="empty">还没有账目，先记一笔</view>
+      <block wx:for="{{years}}" wx:key="year" wx:for-item="y" wx:if="{{!y.hidden}}">
+        <view class="yrow {{y.open ? 'yrow-open' : ''}}" data-year="{{y.year}}" bindtap="toggleYear">
+          <view class="y-label">{{y.year}} 年<text class="y-cnt">{{y.count}} 笔</text></view>
+          <view class="y-nums">
+            <text class="y-inc">{{y.incText}}</text>
+            <text class="y-exp">{{y.expText}}</text>
+            <text class="y-bal {{y.balClass}}">{{y.balText}}</text>
+          </view>
+          <text class="y-arrow">{{y.open ? '▾' : '▸'}}</text>
+        </view>
+        <view class="mgrid" wx:if="{{y.open}}">
+          <view
+            wx:for="{{y.months}}"
+            wx:key="month"
+            wx:for-item="m"
+            class="mcell {{m.hasData ? '' : 'mcell-off'}} {{filterYear === y.year && filterMonth === m.month ? 'mcell-on' : ''}}"
+            data-year="{{y.year}}"
+            data-month="{{m.month}}"
+            data-has="{{m.hasData}}"
+            bindtap="pickMonth"
+          >
+            <view class="mc-top">{{m.name}}</view>
+            <view class="mc-mid">{{m.hasData ? m.count + ' 笔' : '—'}}</view>
+            <view class="mc-bot">{{m.hasData ? m.expText : ''}}</view>
+          </view>
+        </view>
+      </block>
+      <view wx:if="{{moreCount}}" class="year-more" bindtap="toggleMore">
+        {{showMore ? '收起 ▴' : '更多 ' + moreCount + ' 年 ▾'}}
+      </view>
+    </view>
+
+    <!-- ⑤ 明细：跨年倒序，分日分组，滚到底自动加载 -->
+    <view class="card" id="detailCard">
+      <view class="card-title">
+        <text>{{detailTitle}}</text>
+        <view class="title-right">
+          <text class="muted">{{detailSub}}</text>
+          <text class="show-all" wx:if="{{filterMonth}}" catchtap="showAll">看全部账目</text>
+        </view>
+      </view>
+      <view wx:if="{{!groups.length}}" class="empty">这里还没有账目</view>
+      <view class="dgroup" wx:for="{{groups}}" wx:key="date" wx:for-item="g">
+        <view class="dhead">
+          <text class="ddate">{{g.dateText}}</text>
+          <text class="dweek">{{g.week}}</text>
+          <view class="dsum">
+            <text wx:if="{{g.incText}}" class="in">{{g.incText}}</text>
+            <text wx:if="{{g.expText}}" class="ex">{{g.expText}}</text>
+          </view>
+        </view>
+        <view class="drow" wx:for="{{g.rows}}" wx:key="id" wx:for-item="r" data-id="{{r.id}}" bindtap="viewRecord">
+          <view class="dico {{r.amountClass}}">{{r.icon}}</view>
+          <view class="dmain">
+            <view class="dcat">{{r.category}}</view>
+            <view class="dsub">{{r.remark ? r.remark + ' · ' : ''}}{{r.book}}{{r.time ? ' · ' + r.time : ''}}</view>
+          </view>
+          <text class="damt {{r.amountClass}}">{{r.amountText}}</text>
+        </view>
+      </view>
+      <view class="more-line" wx:if="{{groups.length}}">
+        {{loadingMore ? '加载中…' : (hasMore ? '上滑加载更多' : '没有更多了')}}
+      </view>
+    </view>
+  </block>
+</view>
+
+<!-- 查看一笔账：先看，点「编辑」才进修改 -->
+<view class="mask" wx:if="{{viewShow}}" bindtap="closeView">
+  <view class="sheet view-sheet" catchtap="stopTouch">
+    <view class="sheet-head">
+      <text class="sheet-title">这笔账</text>
+      <text class="sheet-close" bindtap="closeView">关闭</text>
+    </view>
+    <view class="view-main">
+      <view class="view-type {{viewItem.typeClass}}">{{viewItem.typeText}}</view>
+      <text class="view-amt {{viewItem.amountClass}}">{{viewItem.amountText}}</text>
+    </view>
+    <view class="view-rows">
+      <view class="view-row"><text class="vr-key">分类</text><text class="vr-val">{{viewItem.category}}</text></view>
+      <view class="view-row"><text class="vr-key">账本</text><text class="vr-val">{{viewItem.book}}</text></view>
+      <view class="view-row"><text class="vr-key">日期</text><text class="vr-val">{{viewItem.date}}</text></view>
+      <view class="view-row"><text class="vr-key">备注</text><text class="vr-val">{{viewItem.remark}}</text></view>
+    </view>
+    <view class="view-foot">
+      <view class="btn btn-plain small-btn" data-id="{{viewItem.id}}" bindtap="deleteRecord">删除</view>
+      <view class="btn btn-primary small-btn" bindtap="editFromView">编辑</view>
+    </view>
+  </view>
+</view>
+
+<!-- 记账 / 编辑弹层 -->
+<view class="mask" wx:if="{{editorShow}}" bindtap="closeEditor">
+  <view class="sheet edit-sheet" catchtap="stopTouch" style="{{editorStyle}}">
+    <view class="sheet-head">
+      <text class="sheet-title">{{editorId ? '修改账目' : '记一笔'}}</text>
+      <text class="sheet-close" bindtap="closeEditor">关闭</text>
+    </view>
+
+    <view class="sheet-body">
+      <view class="type-tabs">
+        <view class="type-tab {{editorType === 'expense' ? 'on-ex' : ''}}" data-type="expense" bindtap="switchType">支出</view>
+        <view class="type-tab {{editorType === 'income' ? 'on-in' : ''}}" data-type="income" bindtap="switchType">收入</view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">金额</view>
+        <input class="input amount-input" type="digit" placeholder="0.00" value="{{editorAmount}}" adjust-position="{{false}}" bindkeyboardheightchange="onKbHeight" bindblur="onKbBlur" bindinput="onAmountInput" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">记到哪个账本</view>
+        <view class="cat-wrap">
+          <view
+            wx:for="{{bookOptions}}"
+            wx:key="name"
+            class="cat {{editorBook === item.name ? 'cat-on' : ''}}"
+            data-name="{{item.name}}"
+            bindtap="pickEditorBook"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">分类<text class="field-aside" bindtap="toggleCatEdit">{{catEdit ? '完成' : '＋ 自定义'}}</text></view>
+
+        <!-- 正常态：点一下选分类 -->
+        <view wx:if="{{!catEdit}}" class="cat-wrap">
+          <view
+            wx:for="{{editorCats}}"
+            wx:key="*this"
+            class="cat {{editorCategory === item ? 'cat-on' : ''}}"
+            data-cat="{{item}}"
+            bindtap="pickCategory"
+          >{{item}}</view>
+          <view wx:if="{{catMore}}" class="cat cat-more" bindtap="toggleCatExpand">{{catExpand ? '收起 ▴' : '更多 ▾'}}</view>
+        </view>
+
+        <!-- 编辑态：手柄拖动排序 · 输入框改名 · 右上角 × 删除 -->
+        <view wx:else class="cat-edit">
+          <view class="cat-edit-grid">
+            <view
+              wx:for="{{editCats}}"
+              wx:key="id"
+              class="cat-cell {{dragIndex === index ? 'cat-cell-drag' : ''}} {{dropIndex === index && dragIndex !== index ? 'cat-cell-drop' : ''}}"
+              style="{{dragIndex === index ? 'transform: translate(' + dragDX + 'px,' + dragDY + 'px); z-index: 9;' : ''}}"
+            >
+              <view
+                class="cat-grip {{gripPress === index ? 'cat-grip-on' : ''}}"
+                data-index="{{index}}"
+                catchtouchstart="onCatGripStart"
+                catchtouchmove="onCatGripMove"
+                catchtouchend="onCatGripEnd"
+                catchtouchcancel="onCatGripEnd"
+              ></view>
+              <input
+                class="cat-name-input"
+                value="{{item.name}}"
+                data-index="{{index}}"
+                maxlength="8"
+                bindinput="onCatNameInput"
+                bindblur="saveCatName"
+                bindconfirm="saveCatName"
+                confirm-type="done"
+              />
+              <view class="cat-del" data-index="{{index}}" catchtap="deleteCat">×</view>
+            </view>
+          </view>
+          <view class="cat-add-row">
+            <input
+              class="cat-add-input"
+              placeholder="新分类名，最多 8 个字"
+              placeholder-class="ph"
+              value="{{newCatName}}"
+              maxlength="8"
+              bindinput="onNewCatInput"
+              bindconfirm="addCat"
+              confirm-type="done"
+            />
+            <view class="cat-add-btn {{newCatName ? '' : 'off'}}" bindtap="addCat">添加</view>
+          </view>
+          <view class="cat-edit-tip">按住左边的三横直接拖就行，不用等；改完名字点空白处保存</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">日期</view>
+        <picker mode="date" value="{{editorDate}}" bindchange="onEditorDateChange">
+          <view class="input picker-line">{{editorDate}}<text class="picker-arrow">▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="field-label">备注（可不填）</view>
+        <input class="input" placeholder="例如：早餐、打车" value="{{editorRemark}}" adjust-position="{{false}}" bindkeyboardheightchange="onKbHeight" bindblur="onKbBlur" bindinput="onRemarkInput" />
+      </view>
+    </view>
+
+    <view class="sheet-foot foot-row">
+      <view wx:if="{{!editorId}}" class="btn btn-plain sheet-btn" data-more="1" bindtap="submitAccount">再记一笔</view>
+      <view class="btn btn-primary sheet-btn" data-more="0" bindtap="submitAccount">{{saving ? '保存中…' : '保存'}}</view>
+    </view>
+  </view>
+</view>
+
+<!-- 新建自定义账本 -->
+<view class="mask" wx:if="{{bookNewShow}}" bindtap="closeBookNew">
+  <view class="sheet" catchtap="stopTouch">
+    <view class="sheet-head">
+      <text class="sheet-title">新建账本</text>
+      <text class="sheet-close" bindtap="closeBookNew">关闭</text>
+    </view>
+    <view class="field">
+      <view class="field-label">账本名称（最多 20 字）</view>
+      <input class="input" placeholder="例如：装修账本、孩子账本" value="{{newBookName}}" bindinput="onNewBookName" />
+    </view>
+    <view class="field">
+      <view class="field-label">自动归类关键词（可选，逗号分隔）</view>
+      <input class="input" placeholder="例如：装修,建材,家具" value="{{newBookKeys}}" bindinput="onNewBookKeys" />
+    </view>
+    <view class="hint">记账时如果不手动选账本，后端会按关键词把这类开销自动归到这本上。</view>
+    <view class="btn btn-primary sheet-btn" bindtap="saveBook">{{saving ? '保存中…' : '建好'}}</view>
+  </view>
+</view>
+
+<tabbar active="account" />

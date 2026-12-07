@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <title>日记账本</title>
+    <link rel="icon" href="images/icon_64.png">
+    <link rel="stylesheet" href="style.css?v=1.20.8">
+</head>
+
+<body>
+    <div class="app">
+        <div class="views">
+
+            <!-- ============ 日记：所有日期的列表 ============ -->
+            <section class="view" id="viewDiary" hidden>
+                <div class="page-col">
+                    <div class="page-head">
+                        <div>
+                            <div class="page-title">日记</div>
+                            <div class="page-sub" id="diaryCount">—</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn secondary" id="btnOpenCalendar">日历</button>
+                            <button class="btn" id="btnWriteToday">写今天</button>
+                        </div>
+                    </div>
+                    <div class="filter-row" id="diaryFilterRow">
+                        <select class="sel" id="diyYear" title="按年份筛选"></select>
+                        <select class="sel" id="diyMonth" title="按月份筛选"></select>
+                        <span class="muted" id="diyFilterHint"></span>
+                        <span class="spacer"></span>
+                        <button class="btn secondary sm" id="btnDiaryImport">导入</button>
+                        <button class="btn secondary sm" id="btnDiaryExport">导出</button>
+                    </div>
+                    <div class="acc-search">
+                        <input class="inp" id="diarySearchInput" type="search" autocomplete="off"
+                               placeholder="搜日记正文 / 日期（全部年份）">
+                        <button class="btn secondary" id="btnDiarySearch">搜索</button>
+                        <button class="btn secondary" id="btnDiarySearchClear" hidden>退出搜索</button>
+                    </div>
+                    <div class="acc-search-tip" id="diarySearchTip">
+                        正文里的任意文字 · 日期（2017、2017-08、2017-08-19、08-19），空格分隔多个条件；搜索不受上方年份/月份限制
+                    </div>
+                    <div class="panel-block" id="diarySearchPanel" hidden>
+                        <div class="panel-head">
+                            <span>搜索结果</span>
+                            <span class="muted" id="diarySearchMeta"></span>
+                        </div>
+                        <div class="search-list" id="diarySearchList"></div>
+                    </div>
+                    <div class="page-body" id="diaryList"></div>
+                    <div class="page-foot">
+                        <button class="btn secondary" id="btnMoreDiary" hidden>加载更多</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ 日历视图（从日记页进入） ============ -->
+            <section class="view" id="viewCalendar" hidden>
+                <div class="page-col calendar-page">
+                    <div class="page-head">
+                        <button class="btn-ghost" id="btnBackDiary">☰ 日记列表</button>
+                        <span class="spacer"></span>
+                        <div class="page-sub" id="calHint">点任意日期：日记与账本一起录入</div>
+                    </div>
+
+                    <div class="calendar-area">
+                        <div class="cal-head">
+                            <div class="cal-title">
+                                <span id="calTitle">—</span>
+                                <span class="cal-sub" id="calSub"></span>
+                            </div>
+                            <div class="cal-actions">
+                                <button class="btn-ghost" id="btnPickDate" title="直接选一天">选日期</button>
+                                <button class="btn-ghost" id="btnPrev" title="上个月">‹</button>
+                                <button class="btn-ghost" id="btnToday">今天</button>
+                                <button class="btn-ghost" id="btnNext" title="下个月">›</button>
+                                <input type="date" id="datePicker" class="hidden-date" aria-label="选择日期">
+                            </div>
+                        </div>
+                        <div class="cal-weekdays">
+                            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                        </div>
+                        <div class="cal-grid" id="calGrid"></div>
+                        <div class="swipe-hint" id="calSwipeHint">左右滑动切换月份 · 下拉看每天日记与账目</div>
+                    </div>
+
+                    <div class="panel-area">
+                        <div class="panel panel-clickable" id="panelAnniv">
+                            <div class="panel-head">
+                                <span>🎂 生日 · 纪念日</span>
+                                <span class="muted" id="annivHint"></span>
+                                <button class="panel-link" id="btnAnnivManage">管理 ›</button>
+                            </div>
+                            <div class="panel-body anniv-home" id="annivHome">
+                                <div class="empty">还没有设置生日或纪念日<br>到「我的」页添加，这里会显示倒计时</div>
+                            </div>
+                        </div>
+                        <div class="panel panel-clickable" id="panelMonth">
+                            <div class="panel-head">
+                                <span>💰 本月账目</span>
+                                <span class="muted" id="monthHint"></span>
+                                <span class="panel-arrow">›</span>
+                            </div>
+                            <div class="stats-row" id="statsRow"></div>
+                            <div class="cat-block" id="catBlock" hidden></div>
+                            <div class="panel-body" id="accountList">
+                                <div class="empty">本月还没有记账<br>点日历上的日期记一笔</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ 账本：搜索 / 账本 / 全部账目统计 / 按年汇总 / 明细 ============ -->
+            <section class="view" id="viewAccount" hidden>
+                <div class="page-col">
+                    <div class="page-head">
+                        <div class="page-title">账本</div>
+                        <span class="spacer"></span>
+                        <button class="btn secondary" id="btnAccImport">导入账本</button>
+                        <button class="btn" id="btnAddRecord">记一笔</button>
+                    </div>
+
+                    <!-- 1 搜索：置顶，一次搜全部账本、全部年份 -->
+                    <div class="acc-search">
+                        <input class="inp" id="accSearchInput" type="search" autocomplete="off"
+                               placeholder="搜金额 / 备注 / 分类 / 日期（全部账本、所有年份）">
+                        <button class="btn secondary" id="btnAccSearch">搜索</button>
+                        <button class="btn secondary" id="btnAccSearchClear" hidden>退出搜索</button>
+                    </div>
+                    <div class="acc-search-tip" id="accSearchTip">
+                        金额（800、&gt;800、&lt;100）· 分类 / 备注 / 账本名关键词 · 日期（2017、2017-08、08-19）· 收入 / 支出，空格分隔多个条件；搜索不受下方账本限制
+                    </div>
+                    <div class="panel-block" id="accSearchPanel" hidden>
+                        <div class="panel-head">
+                            <span>搜索结果</span>
+                            <span class="muted" id="accSearchMeta"></span>
+                        </div>
+                        <div class="search-list" id="accSearchList"></div>
+                    </div>
+
+                    <!-- 2 账本选择 -->
+                    <div class="book-bar" id="bookChips"></div>
+
+                    <!-- 3 所选账本：全部账目统计（跨全部年份） -->
+                    <div class="stats-row stats-row-lg" id="accSum"></div>
+
+                    <!-- 4 按年汇总：点年展开 12 个月，点月看明细 -->
+                    <div class="panel-block" id="accYearPanel">
+                        <div class="panel-head">
+                            <span>按年汇总</span>
+                            <span class="muted">点年份展开 12 个月，点月份看当月明细</span>
+                        </div>
+                        <div class="year-list" id="accYearList"></div>
+                    </div>
+
+                    <!-- 5 明细：跨年倒序、按日分组、滚到底自动加载 -->
+                    <div class="panel-block" id="accDetailPanel">
+                        <div class="panel-head">
+                            <span id="accDetailTitle">全部账目</span>
+                            <span class="muted" id="accDetailMeta"></span>
+                        </div>
+                        <div class="detail-list ad-list" id="accDetail"></div>
+                        <div class="acc-more" id="accMore"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ 我的 ============ -->
+            <section class="view" id="viewMine" hidden>
+                <div class="mine-area">
+                    <div class="card">
+                        <h3>数据概览</h3>
+                        <div class="kv-grid" id="mineStats">
+                            <div class="kv">
+                                <div class="k">日记篇数</div>
+                                <div class="v" id="mvDiary">—</div>
+                            </div>
+                            <div class="kv">
+                                <div class="k">记账条数</div>
+                                <div class="v" id="mvAccount">—</div>
+                            </div>
+                            <div class="kv">
+                                <div class="k">累计收入</div>
+                                <div class="v" id="mvIncome">—</div>
+                            </div>
+                            <div class="kv">
+                                <div class="k">累计支出</div>
+                                <div class="v" id="mvExpense">—</div>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn" id="btnExport">导出数据库备份</button>
+                            <button class="btn secondary" id="btnReload">刷新数据</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>设置与管理</h3>
+                        <div class="mine-links">
+                            <button class="mine-link" id="entryMineAccount">
+                                <span><b>账号与安全</b><em>修改账号密码、邀请码、退出登录</em></span><i>›</i>
+                            </button>
+                            <button class="mine-link" id="entryMineAnniv">
+                                <span><b>生日 / 纪念日</b><em>添加、编辑、删除提醒</em></span><i>›</i>
+                            </button>
+                            <button class="mine-link" id="entryMineBooks">
+                                <span><b>账本管理</b><em>自定义账本、自动归类关键词</em></span><i>›</i>
+                            </button>
+                            <button class="mine-link" id="entryMineHoliday">
+                                <span><b>法定节假日同步</b><em>日历「休 / 班」标注、立即同步</em></span><i>›</i>
+                            </button>
+                        </div>
+                        <div class="fe-ver">前端 <span id="feVer">—</span></div>
+                    </div>
+
+                    <div class="card" id="annivCard">
+                        <h3>提醒列表</h3>
+                        <div class="tips">
+                            和微信小程序共用同一份数据：这里添加、编辑、删除，小程序和提醒通知都会同步。<br>
+                            日期填<b>公历</b>；「按农历」会在每年农历同月同日换算成公历提醒，「都提醒」则公历、农历各提醒一次。
+                            到点会通过微信服务通知推送到已在小程序里订阅提醒的账号，网页端不推送。
+                        </div>
+                        <div class="anniv-admin" id="annivAdmin">
+                            <div class="empty">还没有添加</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn" id="btnAnnivAdd">＋ 添加生日 / 纪念日</button>
+                        </div>
+
+                        <div class="anniv-form" id="annivForm" hidden>
+                            <div class="anniv-form-title" id="annivFormTitle">添加生日 / 纪念日</div>
+                            <div class="form-row">
+                                <input class="inp" id="anName" maxlength="40" placeholder="姓名或纪念日名称，如 妈妈生日">
+                                <select class="sel" id="anKind">
+                                    <option value="birthday">生日</option>
+                                    <option value="anniv">纪念日</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div class="anniv-date-row">
+                                <button type="button" class="picker-field picker-date" id="anDateBtn">
+                                    <span class="pf-icon">📅</span>
+                                    <span class="pf-body">
+                                        <span class="pf-main" id="anDateMain">选择公历日期</span>
+                                        <span class="pf-sub" id="anDateSub">农历会跟着日期显示</span>
+                                    </span>
+                                    <span class="pf-arrow">›</span>
+                                </button>
+                            </div>
+                            <div class="form-row">
+                                <button type="button" class="picker-field picker-time" id="anTimeBtn">
+                                    <span class="pf-icon">⏰</span>
+                                    <span class="pf-body">
+                                        <span class="pf-main" id="anTimeMain">10:00</span>
+                                        <span class="pf-sub">提醒时间</span>
+                                    </span>
+                                    <span class="pf-arrow">›</span>
+                                </button>
+                                <input type="hidden" id="anDate">
+                                <input type="hidden" id="anTime" value="10:00">
+                            </div>
+                            <div class="anniv-label">按哪种历法提醒</div>
+                            <div class="chips" id="anRepeat">
+                                <button type="button" class="chip on" data-v="solar">按公历</button>
+                                <button type="button" class="chip" data-v="lunar">按农历</button>
+                                <button type="button" class="chip" data-v="both">都提醒</button>
+                            </div>
+                            <div class="anniv-label">提前多久提醒（可多选）</div>
+                            <div class="chips" id="anAheadChips">
+                                <button type="button" class="chip on" data-v="0">当天</button>
+                                <button type="button" class="chip" data-v="1">提前 1 天</button>
+                                <button type="button" class="chip" data-v="2">提前 2 天</button>
+                                <button type="button" class="chip" data-v="3">提前 3 天</button>
+                                <button type="button" class="chip" data-v="5">提前 5 天</button>
+                                <button type="button" class="chip" data-v="7">提前 1 周</button>
+                                <button type="button" class="chip" data-v="15">提前 15 天</button>
+                                <button type="button" class="chip" data-v="30">提前 30 天</button>
+                            </div>
+                            <div class="form-row">
+                                <input class="inp" id="anNote" maxlength="100" placeholder="备注（可选）">
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn" id="btnAnnivSave">保存</button>
+                                <button class="btn secondary" id="btnAnnivCancel">取消</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" id="accountCard">
+                        <h3>修改账号密码</h3>
+                        <div class="tips">
+                            首次启动会在数据目录生成 <b>初始密码.txt</b>，账号 <b>admin</b>，密码是随机值；登录后请马上去「我的」页改掉并删除该文件。<br>
+                            改账号或密码后，其他设备上的登录会全部失效，保存成功会自动退出并回到登录页，请用新账号密码登录。只改账号时把两个新密码框都留空即可。
+                        </div>
+                        <div class="form-row">
+                            <input class="inp" id="curPassword" type="password" placeholder="当前密码（必填）" autocomplete="current-password">
+                        </div>
+                        <div class="form-row">
+                            <input class="inp" id="accUsername" placeholder="新账号（2-20 位，可用中文/字母/数字/_-.）" autocomplete="off">
+                            <input class="inp" id="newPassword" type="password" placeholder="新密码（不限长度，留空则不改密码）" autocomplete="new-password">
+                        </div>
+                        <div class="form-row">
+                            <input class="inp" id="newPassword2" type="password" placeholder="再输一遍新密码（确认）" autocomplete="new-password">
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn" id="btnSaveCred">保存账号密码</button>
+                            <button class="btn secondary" id="btnLogout">退出登录</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="inviteCard" hidden>
+                        <h3>邀请码管理</h3>
+                        <div class="tips">
+                            新用户注册必须填写邀请码；<b>admin 账号登录豁免</b>，不需要邀请码。<br>
+                            每台 NAS 只有一个当前共用的邀请码，默认 7 天自动轮换，旧码立即失效。<br>
+                            邀请码只在这台 NAS 的 admin 页面显示，不要发到公开群。
+                        </div>
+                        <div class="invite-code-row">
+                            <span class="invite-code" id="inviteCode">—</span>
+                            <button class="mini-btn" id="btnCopyInvite">复制</button>
+                        </div>
+                        <div class="tips" id="inviteMeta">读取中…</div>
+                        <div class="card-actions">
+                            <button class="btn secondary" id="btnRotateInvite">立即更换邀请码</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="bookCard">
+                        <h3>新建账本</h3>
+                        <div class="tips">
+                            共三类账本：<b>生活账本</b>（日常开销，默认都记这里）、<b>人情账本</b>（礼金、红包、红白喜事，按关键词自动归）、<b>自定义账本</b>（自己建，比如装修 / 旅游 / 子女消费）。<br>
+                            自定义账本填了「关键词」后，记账时只要分类或备注里出现这些词，就自动归到这本账，不用每次手动选。两个内置账本不能改名、不能删。
+                        </div>
+                        <div class="book-admin" id="bookAdmin"></div>
+                        <div class="form-row">
+                            <input class="inp" id="newBookName" placeholder="新账本名称，如 装修账本" maxlength="20">
+                        </div>
+                        <div class="form-row">
+                            <input class="inp" id="newBookKeywords" placeholder="自动归类关键词，逗号分隔，如 瓷砖,衣柜,门窗">
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn" id="btnAddBook">新建账本</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="holidayCard">
+                        <h3>法定节假日</h3>
+                        <div class="tips">
+                            日历格子右上角的蓝色「休」和红色「班」，以国务院办公厅每年发布的放假通知为准。<br>
+                            应用启动后会自动向公开数据源同步，之后每 6 小时检查一次；<b>同步失败时沿用上次结果</b>，再不行用内置的 2026 年安排兜底，不影响写日记记账。
+                        </div>
+                        <div class="tips" id="holidayStatus">读取中…</div>
+                        <div class="card-actions">
+                            <button class="btn secondary" id="btnHolidaySync">立即同步</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>使用说明</h3>
+                        <div class="tips">
+                            <b>打开应用</b>：默认就是日历主界面（上面月历、下面左边生日·纪念日倒计时 / 右边本月账目），点任意日期即可写日记 + 记账。<br>
+                            <b>日记</b>：点底部「日记」进入全部日记的列表（按日期倒序、按月分组），点任意一条打开当天详情（只读，点「编辑」才能改）；列表右上「日历」可回到日历主界面。<br><b>导入/导出</b>：日记列表上方「导入」可读入 TXT 文件（每篇以一行日期开头），「导出」可存成 TXT（可再次导入）或 PDF（A4 排版，适合存档打印），能选全部日期或自定义起止日期，并按「新日记在前（默认）／旧日记在前」排序。<br>
+                            <b>点日期录入</b>：日历上点任意一天，弹窗里左边是日记、右边是账本，可以同屏一起写。只有底部一个「保存」：写了日记就存日记，写了账本就记账，两边都写就分别存。<br>
+                            <b>日历</b>：左右滑动或点 ‹ › 切月，点「今天」回本月，点「选日期」可直接跳到任意一天做记录。<br>
+                            <b>账本</b>：整年收入、支出、结余，下面按月列出每月合计，点某个月展开当月每天的金额；再往下是全年支出、收入分类排行。<br>
+                            <b>我的</b>：可导出完整数据库文件，随时备份到电脑或其他存储。
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>运行信息</h3>
+                        <div class="tips" id="mineInfo">—</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ 我的 · 账号与安全（二级页） ============ -->
+            <section class="view" id="viewMineAccount" hidden>
+                <div class="page-col">
+                    <div class="page-head">
+                        <div>
+                            <div class="page-title">账号与安全</div>
+                            <div class="page-sub">账号、密码、邀请码</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn secondary" id="btnMineAccountBack">返回</button>
+                        </div>
+                    </div>
+                    <div class="mine-area" id="mineAccountBody"></div>
+                </div>
+            </section>
+
+            <!-- ============ 我的 · 生日 / 纪念日（二级页） ============ -->
+            <section class="view" id="viewMineAnniv" hidden>
+                <div class="page-col">
+                    <div class="page-head">
+                        <div>
+                            <div class="page-title">生日 / 纪念日</div>
+                            <div class="page-sub">添加、编辑、删除提醒</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn secondary" id="btnMineAnnivBack">返回</button>
+                        </div>
+                    </div>
+                    <div class="mine-area" id="mineAnnivBody"></div>
+                </div>
+            </section>
+
+            <!-- ============ 我的 · 账本管理（二级页） ============ -->
+            <section class="view" id="viewMineBooks" hidden>
+                <div class="page-col">
+                    <div class="page-head">
+                        <div>
+                            <div class="page-title">账本管理</div>
+                            <div class="page-sub">自定义账本与自动归类</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn secondary" id="btnMineBooksBack">返回</button>
+                        </div>
+                    </div>
+                    <div class="mine-area" id="mineBooksBody"></div>
+                </div>
+            </section>
+
+            <!-- ============ 我的 · 法定节假日同步（二级页） ============ -->
+            <section class="view" id="viewMineHoliday" hidden>
+                <div class="page-col">
+                    <div class="page-head">
+                        <div>
+                            <div class="page-title">法定节假日同步</div>
+                            <div class="page-sub">日历上的「休 / 班」标记</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn secondary" id="btnMineHolidayBack">返回</button>
+                        </div>
+                    </div>
+                    <div class="mine-area" id="mineHolidayBody"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============ 底部三 Tab ============ -->
+        <nav class="tabbar">
+            <button class="tab active" data-tab="diary">
+                <span class="ico">📅</span>
+                <span>日记</span>
+            </button>
+            <button class="tab" data-tab="account">
+                <span class="ico">💰</span>
+                <span>账本</span>
+            </button>
+            <button class="tab" data-tab="mine">
+                <span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3.2" y="4.2" width="17.6" height="15.6" rx="3.8"/>
+                    <circle cx="12" cy="10.1" r="2.8"/>
+                    <path d="M7.7 17.1c.9-2.3 2.4-3.4 4.3-3.4s3.4 1.1 4.3 3.4"/>
+                </svg></span>
+                <span>我的</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ============ 弹窗 ============ -->
+    <div class="mask" id="mask" hidden>
+        <div class="modal" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title" id="modalTitle">—</div>
+                    <div class="modal-sub" id="modalSub"></div>
+                </div>
+                <button class="modal-x" id="modalClose" title="关闭">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-foot" id="modalFoot"></div>
+        </div>
+    </div>
+
+    <!-- ============ 日期 / 时间滚轮选择器 ============ -->
+    <div class="picker-mask" id="pickerMask" hidden>
+        <div class="picker-sheet" id="pickerSheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+            <div class="picker-grab"></div>
+            <div class="picker-head">
+                <button type="button" class="picker-act" id="pickerCancel">取消</button>
+                <div class="picker-title" id="pickerTitle">选择日期</div>
+                <button type="button" class="picker-act done" id="pickerDone">完成</button>
+            </div>
+            <div class="picker-hero" id="pickerHero" role="status" aria-live="polite"></div>
+            <div class="picker-stage">
+                <div class="picker-band"></div>
+                <div class="picker-cols" id="pickerCols"></div>
+            </div>
+            <div class="picker-foot" id="pickerFoot">上下滑动选择</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- ============ 登录门禁 ============ -->
+    <div class="gate" id="gate" hidden>
+        <div class="gate-card">
+            <img class="gate-logo" src="images/icon_64.png" alt="">
+            <div class="gate-title">日记账本</div>
+            <div class="gate-sub">请输入账号与密码</div>
+            <input class="inp gate-input" id="gateUsername" placeholder="账号（默认 admin）" autocomplete="username">
+            <input class="inp gate-input" id="gatePassword" type="password" placeholder="密码" autocomplete="current-password">
+            <input class="inp gate-input" id="gateNick" placeholder="昵称（可选，比如：妈妈）" autocomplete="nickname" hidden>
+            <input class="inp gate-input" id="gateInvite" placeholder="邀请码（向这台 NAS 的管理员索取）" maxlength="12" autocomplete="off" hidden>
+            <label class="gate-remember"><input type="checkbox" id="gateRemember"> 记住账号（不保存密码，30 天内免登录）</label>
+            <button class="btn gate-btn" id="gateLogin">登录</button>
+            <div class="gate-err" id="gateErr"></div>
+            <div class="gate-switch" id="gateRegister">还没有账号？注册一个（各自的数据互相看不到）</div>
+            <div class="gate-tip">首次登录账号 <b>admin</b>，密码见 NAS 数据目录的 <b>初始密码.txt</b>；登录后请尽快到「我的」页改成自己的<br>勾选「记住账号」只保存用户名和 30 天登录令牌，不保存密码</div>
+        </div>
+    </div>
+
+    <script src="app.js?v=1.20.8"></script>
+</body>
+
+</html>
+
+
+

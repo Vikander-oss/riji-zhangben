@@ -1,0 +1,1090 @@
+.wrap {
+  padding: 16rpx 0 180rpx;
+}
+
+/* 年份 */
+.year-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0 16rpx;
+}
+
+.arrow {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  font-size: 34rpx;
+  color: var(--text-2);
+  border-radius: 32rpx;
+  background: #fff;
+  margin: 0 24rpx;
+  box-shadow: 0 1rpx 4rpx rgba(31, 35, 41, 0.06);
+}
+
+.year-text {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.year-arrow {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-left: 4rpx;
+}
+
+/* 年份选择弹层 */
+.year-list {
+  max-height: 56vh;
+  overflow-y: auto;
+}
+
+.year-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 22rpx 16rpx;
+  border-bottom: 1rpx solid var(--line);
+  border-radius: 10rpx;
+}
+
+.year-num {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.year-sub {
+  font-size: 21rpx;
+  color: var(--text-3);
+}
+
+.year-off {
+  opacity: 0.42;
+}
+
+.year-on {
+  background: var(--primary-soft);
+}
+
+.year-on .year-num {
+  color: var(--primary);
+}
+
+/* 「记一笔」放在按月汇总右侧 */
+.write-link {
+  font-size: 25rpx;
+  color: var(--primary);
+  font-weight: 600;
+  padding: 8rpx 18rpx;
+  border-radius: 24rpx;
+  background: var(--primary-soft);
+}
+
+/* 账本切换 */
+.chips {
+  white-space: nowrap;
+  padding: 0 0 8rpx 24rpx;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 26rpx;
+  height: 62rpx;
+  line-height: 62rpx;
+  border-radius: 31rpx;
+  background: #fff;
+  color: var(--text-2);
+  font-size: 26rpx;
+  margin-right: 14rpx;
+  box-shadow: 0 1rpx 4rpx rgba(31, 35, 41, 0.05);
+}
+
+.chip-on {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 500;
+}
+
+.chip-cnt {
+  font-size: 20rpx;
+  opacity: 0.7;
+  margin-left: 8rpx;
+}
+
+.chip-add {
+  color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 600;
+  margin-right: 24rpx;
+}
+
+.hint {
+  font-size: 22rpx;
+  color: var(--text-3);
+  line-height: 1.6;
+  padding: 4rpx 4rpx 12rpx;
+}
+
+/* 统计四格 */
+.stats {
+  display: flex;
+  margin: 16rpx 24rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx 8rpx;
+}
+
+.st {
+  flex: 1;
+  text-align: center;
+}
+
+.st-val {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.st-val.in {
+  color: var(--green);
+}
+
+.st-val.ex {
+  color: var(--red);
+}
+
+.st-key {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 8rpx;
+}
+
+/* 搜索 */
+.search-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin: 0 24rpx 16rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 76rpx;
+  background: #fff;
+  border-radius: 38rpx;
+  padding: 0 32rpx;
+  font-size: 26rpx;
+  box-shadow: 0 1rpx 4rpx rgba(31, 35, 41, 0.05);
+}
+
+.search-clear {
+  position: absolute;
+  right: 16rpx;
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 48rpx;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 32rpx;
+}
+
+.loading-tip {
+  text-align: center;
+  color: var(--text-3);
+  font-size: 24rpx;
+  padding: 20rpx 0;
+}
+
+.loading-tip.err {
+  color: var(--red);
+}
+
+/* 按月 */
+.m-list {
+  margin-top: -8rpx;
+}
+
+.m-row {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 12rpx;
+  border-bottom: 1rpx solid var(--line);
+  border-radius: 10rpx;
+}
+
+.m-row:last-child {
+  border-bottom: none;
+}
+
+.m-row-on {
+  background: var(--primary-soft);
+}
+
+.m-row-empty {
+  opacity: 0.45;
+}
+
+.m-name {
+  width: 120rpx;
+  font-size: 27rpx;
+  font-weight: 500;
+}
+
+.m-in {
+  flex: 1;
+  text-align: right;
+  font-size: 26rpx;
+  color: var(--green);
+  padding-right: 16rpx;
+}
+
+.m-ex {
+  flex: 1;
+  text-align: right;
+  font-size: 26rpx;
+  color: var(--red);
+  padding-right: 16rpx;
+}
+
+.m-cnt {
+  width: 96rpx;
+  text-align: right;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+/* 明细行 */
+.rec {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.rec:last-child {
+  border-bottom: none;
+}
+
+.rec-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-line1 {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6rpx;
+}
+
+.rec-cat {
+  font-size: 28rpx;
+  font-weight: 500;
+  margin-right: 12rpx;
+}
+
+.rec-book {
+  font-size: 20rpx;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 8rpx;
+  padding: 2rpx 10rpx;
+}
+
+.rec-line2 {
+  display: flex;
+  align-items: center;
+}
+
+.rec-date {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-right: 12rpx;
+}
+
+.rec-remark {
+  font-size: 23rpx;
+  color: var(--text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rec-amt {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-left: 16rpx;
+  flex: none;
+}
+
+.rec-amt.in {
+  color: var(--green);
+}
+
+.rec-amt.ex {
+  color: var(--red);
+}
+
+.rec-del {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-left: 8rpx;
+  border-radius: 8rpx;
+  background: #f5f6f8;
+  flex: none;
+}
+
+/* 弹层 */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 24rpx 32rpx 0;
+  max-height: 92vh;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* 编辑表单：中间滚动、底部保存常驻 */
+.edit-sheet {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 8rpx;
+}
+
+.sheet-foot {
+  border-top: 1rpx solid #f0f1f4;
+  padding: 14rpx 0 calc(14rpx + env(safe-area-inset-bottom));
+  background: #fff;
+}
+
+.sheet-foot .sheet-btn {
+  width: 100%;
+  margin-top: 0;
+}
+
+/* 查看一笔账 */
+.view-sheet {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+}
+
+.view-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding: 10rpx 0 20rpx;
+}
+
+.view-type {
+  font-size: 24rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 8rpx;
+  margin-right: 16rpx;
+}
+
+.view-type.in {
+  color: #1f9d55;
+  background: #e8f7ee;
+}
+
+.view-type.ex {
+  color: #e5533d;
+  background: #fdecea;
+}
+
+.view-amt {
+  font-size: 56rpx;
+  font-weight: 700;
+}
+
+.view-amt.in {
+  color: #1f9d55;
+}
+
+.view-amt.ex {
+  color: #e5533d;
+}
+
+.view-rows {
+  border-top: 1rpx solid #f0f1f4;
+}
+
+.view-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f4f5f7;
+}
+
+.vr-key {
+  width: 120rpx;
+  font-size: 25rpx;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.vr-val {
+  flex: 1;
+  font-size: 27rpx;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.view-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 22rpx;
+  padding-bottom: 6rpx;
+}
+
+.view-foot .btn {
+  min-width: 180rpx;
+  height: 84rpx;
+  margin-left: 20rpx;
+  flex: none;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.sheet-close {
+  font-size: 26rpx;
+  color: var(--text-3);
+}
+
+.type-tabs {
+  display: flex;
+  background: #f2f3f5;
+  border-radius: 14rpx;
+  padding: 6rpx;
+  margin-bottom: 24rpx;
+}
+
+.type-tab {
+  flex: 1;
+  text-align: center;
+  height: 68rpx;
+  line-height: 68rpx;
+  font-size: 28rpx;
+  color: var(--text-2);
+  border-radius: 10rpx;
+}
+
+.type-tab.on-ex {
+  background: #fff;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.type-tab.on-in {
+  background: #fff;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.field {
+  margin-bottom: 24rpx;
+}
+
+.amount-input {
+  font-size: 40rpx;
+  font-weight: 600;
+  height: 96rpx;
+}
+
+.cat-wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.cat {
+  padding: 0 24rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  border-radius: 32rpx;
+  background: #f2f3f5;
+  color: var(--text-2);
+  font-size: 26rpx;
+  margin: 0 12rpx 12rpx 0;
+}
+
+.cat.cat-on {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 500;
+}
+
+/* 1.20.3：分类只摆常用 8 个，其余收进「更多」 */
+.cat.cat-more {
+  background: #fff;
+  border: 1rpx dashed #c9cdd4;
+  color: var(--text-3);
+}
+
+.picker-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 84rpx;
+}
+
+.picker-arrow {
+  color: var(--text-3);
+}
+
+.sheet-btn {
+  margin-top: 12rpx;
+  height: 92rpx;
+  font-size: 30rpx;
+}
+
+/* ================= 1.20.0 新结构 ================= */
+
+/* 统计上方那行说明 */
+.sum-cap {
+  margin: -8rpx 28rpx 16rpx;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+/* 1.20.2：说明行 + 右侧「记一笔」入口 */
+.sum-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -8rpx 24rpx 16rpx;
+}
+
+.sum-bar .sum-cap {
+  flex: 1;
+  min-width: 0;
+  margin: 0 16rpx 0 4rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sum-bar .add-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 58rpx;
+  padding: 0 22rpx;
+  border-radius: 29rpx;
+  background: var(--primary);
+  color: #fff;
+  font-size: 25rpx;
+  font-weight: 500;
+}
+
+.sum-bar .add-btn:active {
+  opacity: 0.85;
+}
+
+.sum-bar .add-plus {
+  margin-right: 6rpx;
+  font-size: 26rpx;
+}
+
+/* 1.20.2：弹层底栏双按钮（再记一笔 / 保存） */
+.foot-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.foot-row .sheet-btn {
+  flex: 1;
+  margin-top: 0;
+}
+
+.st-val.neg {
+  color: var(--red);
+}
+
+/* 按年汇总：年行 */
+.yrow {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 16rpx;
+  border-radius: 14rpx;
+  border-bottom: 1rpx solid #f2f3f5;
+}
+
+.yrow:last-child {
+  border-bottom: none;
+}
+
+.yrow-open {
+  background: #f8f9fb;
+  border-bottom: none;
+}
+
+.y-label {
+  font-size: 28rpx;
+  font-weight: 600;
+  flex: none;
+}
+
+.y-cnt {
+  font-size: 21rpx;
+  color: var(--text-3);
+  font-weight: 400;
+  margin-left: 10rpx;
+}
+
+.y-nums {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.y-inc {
+  font-size: 22rpx;
+  color: var(--green);
+  margin-right: 14rpx;
+}
+
+.y-exp {
+  font-size: 22rpx;
+  color: var(--red);
+  margin-right: 14rpx;
+}
+
+.y-bal {
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.y-bal.neg {
+  color: var(--red);
+}
+
+.y-bal.pos {
+  color: var(--text);
+}
+
+.y-arrow {
+  width: 40rpx;
+  text-align: right;
+  font-size: 22rpx;
+  color: var(--text-3);
+  flex: none;
+}
+
+/* 近五年之外的年份折叠入口 */
+.year-more {
+  margin-top: 12rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-2);
+  background: #fafbfe;
+  border: 1rpx dashed var(--line);
+  border-radius: 16rpx;
+}
+
+/* 12 个月格：4 列 */
+.mgrid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 8rpx 12rpx;
+}
+
+.mcell {
+  display: flex;
+  flex-direction: column;
+  border: 1rpx solid var(--line);
+  border-radius: 12rpx;
+  padding: 12rpx 12rpx 10rpx;
+  margin: 0 4rpx 8rpx;
+  width: calc(25% - 8rpx);
+  background: #fff;
+}
+
+.mc-top {
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.mc-mid {
+  font-size: 20rpx;
+  color: var(--text-3);
+  margin-top: 2rpx;
+}
+
+.mc-bot {
+  font-size: 19rpx;
+  color: var(--red);
+  margin-top: 2rpx;
+  min-height: 26rpx;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mcell-off {
+  opacity: 0.45;
+  background: #fafbfc;
+}
+
+.mcell-off .mc-mid {
+  color: var(--text-3);
+}
+
+.mcell-on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.mcell-on .mc-top {
+  color: var(--primary);
+}
+
+/* 明细：日期分组 + 行 */
+.dgroup {
+  margin-bottom: 6rpx;
+}
+
+.dhead {
+  display: flex;
+  align-items: baseline;
+  padding: 14rpx 4rpx 8rpx;
+}
+
+.ddate {
+  font-size: 24rpx;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.dweek {
+  font-size: 21rpx;
+  color: var(--text-3);
+  margin-left: 10rpx;
+}
+
+.dsum {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dsum .in {
+  font-size: 21rpx;
+  color: var(--green);
+  margin-left: 12rpx;
+}
+
+.dsum .ex {
+  font-size: 21rpx;
+  color: var(--red);
+  margin-left: 12rpx;
+}
+
+.drow {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 4rpx;
+  border-bottom: 1rpx solid #f4f5f7;
+}
+
+.dgroup .drow:last-child {
+  border-bottom: none;
+}
+
+.dico {
+  width: 68rpx;
+  height: 68rpx;
+  line-height: 68rpx;
+  text-align: center;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  flex: none;
+  margin-right: 18rpx;
+}
+
+.dico.ex {
+  color: var(--red);
+  background: #fdeeee;
+}
+
+.dico.in {
+  color: var(--green);
+  background: #e9f7ef;
+}
+
+.dmain {
+  flex: 1;
+  min-width: 0;
+}
+
+.dcat {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.dsub {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 4rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.damt {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-left: 16rpx;
+  flex: none;
+}
+
+.damt.in {
+  color: var(--primary);
+}
+
+.damt.ex {
+  color: var(--red);
+}
+
+/* 明细底部状态 */
+.more-line {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+  padding: 22rpx 0 6rpx;
+}
+
+.title-right {
+  display: flex;
+  align-items: center;
+}
+
+.show-all {
+  font-size: 22rpx;
+  color: var(--primary);
+  font-weight: 600;
+  margin-left: 16rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  background: var(--primary-soft);
+}
+
+/* 分类「＋ 自定义」 */
+.field-aside {
+  font-size: 22rpx;
+  color: var(--primary);
+  font-weight: 600;
+  margin-left: 16rpx;
+}
+
+.cat-add-row {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+}
+
+.cat-add-row .input {
+  flex: 1;
+}
+
+.cat-add-btn {
+  width: 150rpx;
+  height: 84rpx;
+  margin-left: 14rpx;
+  flex: none;
+}
+
+/* ===== 1.20.9：分类就地编辑 ===== */
+.cat-edit {
+  margin-top: 4rpx;
+}
+
+.cat-edit-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  padding-top: 6rpx;
+}
+
+.cat-cell {
+  position: relative;
+  width: calc((100% - 24rpx) / 3);
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 4rpx;
+  border-radius: 14rpx;
+  background: #f5f7fb;
+  border: 1rpx solid #e9edf5;
+  box-sizing: border-box;
+  transition: box-shadow .12s ease, border-color .12s ease;
+}
+
+.cat-cell-drag {
+  background: #fff;
+  border-color: #c9d8ff;
+  box-shadow: 0 10rpx 26rpx rgba(24, 40, 80, .16);
+  transition: none;
+}
+
+.cat-cell-drop {
+  border: 2rpx dashed #3f6bf5;
+  background: #f2f6ff;
+}
+
+/* 1.20.16：拖动手柄热区放大到 64rpx 宽、上下各多 6rpx，手指按偏一点也能按住 */
+.cat-grip {
+  position: relative;
+  flex: none;
+  width: 64rpx;
+  height: 72rpx;
+  color: transparent;
+  border-radius: 10rpx;
+  transition: background .12s ease;
+}
+
+.cat-grip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6rpx;
+  bottom: -6rpx;
+}
+
+.cat-grip-on {
+  background: #e4ecff;
+}
+
+/* 三条短横，和飞牛端一个样子 */
+.cat-grip::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22rpx;
+  height: 3rpx;
+  margin: -1rpx 0 0 -11rpx;
+  border-radius: 2rpx;
+  background: #8b93a1;
+  box-shadow: 0 -9rpx 0 #8b93a1, 0 9rpx 0 #8b93a1;
+}
+
+.cat-grip-on::before {
+  background: #3f6bf5;
+  box-shadow: 0 -9rpx 0 #3f6bf5, 0 9rpx 0 #3f6bf5;
+}
+
+.cat-name-input {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  font-size: 25rpx;
+  color: var(--text);
+  text-align: center;
+  padding: 0;
+}
+
+/* × 不叠在输入框上（叠上去点不动，input 会吃掉点击），单独占右侧一列、贴右上 */
+.cat-del {
+  flex: none;
+  align-self: flex-start;
+  margin: 1rpx 0 0 0;
+  width: 34rpx;
+  height: 34rpx;
+  line-height: 32rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #fdecec;
+  color: #d23b3b;
+  font-size: 24rpx;
+  font-weight: 600;
+  border: 1rpx solid #fff;
+  box-sizing: border-box;
+}
+
+.cat-add-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.cat-add-input {
+  flex: 1;
+  min-width: 0;
+  height: 74rpx;
+  padding: 0 20rpx;
+  border-radius: 12rpx;
+  background: #f7f8fa;
+  border: 1rpx solid #e9edf5;
+  font-size: 25rpx;
+}
+
+.cat-add-btn {
+  flex: none;
+  width: 120rpx;
+  height: 74rpx;
+  line-height: 74rpx;
+  text-align: center;
+  border-radius: 12rpx;
+  background: var(--primary);
+  color: #fff;
+  font-size: 25rpx;
+  font-weight: 500;
+}
+
+.cat-add-btn.off {
+  background: #dfe4ee;
+  color: #fff;
+}
+
+.cat-edit-tip {
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  color: #9aa3ad;
+  line-height: 1.5;
+}
+
+

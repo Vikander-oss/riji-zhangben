@@ -1,0 +1,165 @@
+<view class="wrap">
+  <!-- 全部日记搜索 -->
+  <view class="search-bar">
+    <view class="search-box">
+      <text class="search-ico">🔍</text>
+      <input
+        class="search-input"
+        value="{{searchKey}}"
+        placeholder="搜全部日记，也可输 2026-12"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="doSearch"
+      />
+      <text class="search-clear" wx:if="{{searchKey}}" catchtap="clearSearch">✕</text>
+    </view>
+    <text class="search-btn" bindtap="doSearch">{{searching ? '搜索中' : '搜索'}}</text>
+  </view>
+
+  <!-- 显示范围：年、月分开选，右边一个「写日记」 -->
+  <view class="scope-bar">
+    <picker mode="selector" range="{{yearLabels}}" value="{{yearIdx}}" bindchange="onYearChange">
+      <view class="scope-pill {{scope ? 'on' : ''}}">{{yearLabel}} <text class="scope-arrow">▾</text></view>
+    </picker>
+    <view class="scope-pill {{monthIdx > 0 ? 'on' : ''}}" bindtap="openMonthPick">{{monthIdx > 0 ? monthIdx + ' 月' : '选月份'}} <text class="scope-arrow">▾</text></view>
+    <view class="scope-pill {{scope ? '' : 'on'}}" bindtap="showAllMonths">全部</view>
+    <view class="scope-spacer"></view>
+    <view class="write-btn" bindtap="writeToday">写日记</view>
+  </view>
+
+  <view class="count-line">{{scopeLabel}} · 已加载 {{total}} 篇</view>
+
+  <view class="loading-tip" wx:if="{{loading}}">正在加载…</view>
+  <view class="loading-tip err" wx:if="{{loadError}}">{{loadError}}</view>
+
+  <!-- 搜索结果 -->
+  <view class="sec-card" wx:if="{{searchDone}}">
+    <view class="sec-head">
+      <text class="sec-title">搜索结果</text>
+      <text class="sec-more link" bindtap="clearSearch">清除 ›</text>
+    </view>
+    <view wx:if="{{!searchList.length}}" class="empty">没搜到，换个关键词试试</view>
+    <view class="d-row" wx:for="{{searchList}}" wx:key="date" data-date="{{item.date}}" bindtap="tapItem">
+      <view class="d-left">
+        <text class="d-day {{item.isWork ? 'wk-work' : (item.isRest ? 'wk-rest' : '')}}">{{item.dayNum}}</text>
+        <view class="d-tags">
+          <view class="d-week-row">
+            <text class="d-week {{item.isWork ? 'wk-work' : (item.isRest ? 'wk-rest' : '')}}">{{item.week}}</text>
+            <text wx:if="{{item.fest}}" class="tag tag-fest">{{item.fest}}</text>
+            <text wx:if="{{item.isWork}}" class="tag tag-work">班</text>
+            <text wx:elif="{{item.isRest}}" class="tag tag-rest">休</text>
+          </view>
+          <text class="d-lunar" wx:if="{{item.lunar}}">{{item.lunar}}</text>
+        </view>
+      </view>
+      <text class="d-text">{{item.text}}</text>
+    </view>
+  </view>
+
+  <!-- 按年月分组 -->
+  <block wx:if="{{!searchDone}}">
+    <view class="month-block" wx:for="{{groups}}" wx:key="key">
+      <view class="month-head">
+        <text class="month-title">{{item.title}}</text>
+        <text class="month-count">{{item.count}} 篇</text>
+      </view>
+      <view
+        class="d-row"
+        wx:for="{{item.items}}"
+        wx:for-item="d"
+        wx:key="date"
+        data-date="{{d.date}}"
+        bindtap="tapItem"
+      >
+        <view class="d-left">
+          <text class="d-day {{d.isWork ? 'wk-work' : (d.isRest ? 'wk-rest' : '')}}">{{d.dayNum}}</text>
+          <view class="d-tags">
+            <view class="d-week-row">
+              <text class="d-week {{d.isWork ? 'wk-work' : (d.isRest ? 'wk-rest' : '')}}">{{d.week}}</text>
+              <text wx:if="{{d.fest}}" class="tag tag-fest">{{d.fest}}</text>
+              <text wx:if="{{d.isWork}}" class="tag tag-work">班</text>
+              <text wx:elif="{{d.isRest}}" class="tag tag-rest">休</text>
+            </view>
+            <text class="d-lunar" wx:if="{{d.lunar}}">{{d.lunar}}</text>
+          </view>
+        </view>
+        <text class="d-text">{{d.text}}</text>
+        <text class="d-chars">{{d.chars}} 字</text>
+      </view>
+    </view>
+
+    <view wx:if="{{!groups.length && !loading && !loadError}}" class="empty big">
+      还没有日记，回主页点那一天写一篇
+    </view>
+    <view wx:if="{{needLogin}}" class="empty big" bindtap="goLogin">去「我的」登录后查看</view>
+    <view class="more-tip" wx:if="{{groups.length}}">
+      <text wx:if="{{loadingMore}}">正在加载…</text>
+      <text wx:elif="{{hasMore}}" bindtap="loadMore">上滑加载更多</text>
+      <text wx:else>已经到底了 · 共 {{total}} 篇</text>
+    </view>
+  </block>
+</view>
+
+<tabbar active="diary" />
+
+<!-- 选月份：直接列 1~12 的格子，不用波轮 -->
+<view class="mask month-mask" wx:if="{{monthShow}}" bindtap="closeMonthPick">
+  <view class="sheet month-sheet" catchtap="stopTouch">
+    <view class="sheet-head">
+      <text class="sheet-title">{{years[yearIdx]}} 年 · 选月份</text>
+      <text class="sheet-close" bindtap="closeMonthPick">关闭</text>
+    </view>
+    <view class="month-grid">
+      <view
+        wx:for="{{monthPick}}"
+        wx:key="month"
+        class="month-cell {{monthIdx === item.month ? 'month-cell-on' : ''}}"
+        data-month="{{item.month}}"
+        bindtap="pickMonth"
+      >{{item.label}}</view>
+    </view>
+    <view class="month-grid">
+      <view class="month-cell {{monthIdx === 0 ? 'month-cell-on' : ''}}" data-month="0" bindtap="pickMonth">全年</view>
+    </view>
+  </view>
+</view>
+
+<!-- 编辑某天的日记 -->
+<view class="mask" wx:if="{{sheetShow}}" bindtap="closeSheet" catchtouchmove="stopTouch">
+  <view class="sheet diary-sheet" catchtap="stopTouch">
+    <view class="sheet-head">
+      <text class="sheet-title">{{sheetLabel}}</text>
+      <text class="sheet-close" bindtap="closeSheet">关闭</text>
+    </view>
+
+    <!-- 查看态 -->
+    <view class="diary-read" wx:if="{{!editing}}" bindtap="editDiary">{{content}}</view>
+
+    <!-- 编辑态 -->
+    <textarea
+      wx:if="{{editing}}"
+      class="diary-area"
+      value="{{content}}"
+      placeholder="这一天想记点什么…"
+      maxlength="20000"
+      auto-height="{{false}}"
+      adjust-position="{{true}}"
+      bindinput="onInput"
+    ></textarea>
+
+    <view class="diary-foot">
+      <text class="dlen">{{chars}} 字</text>
+      <view class="row-btns">
+        <block wx:if="{{!editing}}">
+          <view class="btn btn-ghost small-btn" bindtap="goHome">看当天账本</view>
+          <view class="btn btn-primary small-btn" bindtap="editDiary">{{content ? '编辑' : '写日记'}}</view>
+        </block>
+        <block wx:else>
+          <view class="btn btn-plain small-btn" wx:if="{{saved}}" bindtap="cancelEdit">取消</view>
+          <view class="btn btn-plain small-btn" wx:if="{{content}}" bindtap="deleteDiary">清空</view>
+          <view class="btn btn-primary small-btn" bindtap="saveDiary">{{saving ? '保存中…' : '保存'}}</view>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

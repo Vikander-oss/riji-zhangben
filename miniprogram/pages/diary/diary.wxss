@@ -1,0 +1,418 @@
+.wrap {
+  padding: 16rpx 0 180rpx;
+}
+
+/* 年月范围筛选 */
+.scope-bar {
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx 10rpx;
+}
+
+.scope-pill {
+  height: 56rpx;
+  line-height: 56rpx;
+  padding: 0 18rpx;
+  margin-right: 10rpx;
+  border-radius: 28rpx;
+  background: #fff;
+  color: var(--text-2);
+  font-size: 24rpx;
+  box-shadow: 0 1rpx 4rpx rgba(31, 35, 41, 0.06);
+}
+
+.scope-pill.on {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.scope-arrow {
+  font-size: 20rpx;
+  margin-left: 4rpx;
+}
+
+.scope-spacer {
+  flex: 1;
+}
+
+.write-btn {
+  height: 56rpx;
+  line-height: 56rpx;
+  padding: 0 26rpx;
+  border-radius: 28rpx;
+  background: var(--primary);
+  color: #fff;
+  font-size: 25rpx;
+  font-weight: 600;
+  box-shadow: 0 4rpx 10rpx rgba(63, 107, 245, 0.28);
+}
+
+.write-btn:active {
+  opacity: 0.85;
+}
+
+/* 搜索栏 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 24rpx 12rpx;
+}
+
+.search-box {
+  flex: 1;
+  height: 72rpx;
+  background: #fff;
+  border-radius: 36rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 22rpx;
+  box-shadow: 0 1rpx 4rpx rgba(31, 35, 41, 0.06);
+}
+
+.search-ico {
+  font-size: 24rpx;
+  margin-right: 10rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 26rpx;
+  height: 72rpx;
+}
+
+.search-clear {
+  font-size: 24rpx;
+  color: #b3b7bf;
+  padding: 0 6rpx;
+}
+
+.search-btn {
+  font-size: 26rpx;
+  color: var(--primary);
+  padding-left: 20rpx;
+  font-weight: 500;
+}
+
+.count-line {
+  padding: 0 30rpx 8rpx;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.loading-tip {
+  text-align: center;
+  color: var(--text-3);
+  font-size: 24rpx;
+  padding: 20rpx 0;
+}
+
+.loading-tip.err {
+  color: var(--red);
+}
+
+/* 年月分组 */
+.month-block {
+  background: #fff;
+  margin: 12rpx 24rpx 0;
+  border-radius: 20rpx;
+  padding: 8rpx 24rpx 4rpx;
+}
+
+.month-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16rpx 0 10rpx;
+  border-bottom: 1rpx solid #f0f1f4;
+}
+
+.month-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.month-count {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+/* 一条日记 */
+.d-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f0f1f4;
+}
+
+.d-row:last-child {
+  border-bottom: 0;
+}
+
+.d-left {
+  width: 168rpx;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* 大号日号：月份已在分组标题里，这里只留「日」 */
+.d-day {
+  font-size: 44rpx;
+  line-height: 48rpx;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .5rpx;
+}
+
+.d-day.wk-rest { color: #e8833a; }
+.d-day.wk-work { color: #3f6bf5; }
+
+.d-tags {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6rpx;
+}
+
+.d-week-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 4rpx;
+}
+
+.d-week {
+  font-size: 21rpx;
+  color: var(--text-3);
+}
+
+.d-week.wk-rest { color: #e8833a; font-weight: 600; }
+.d-week.wk-work { color: #3f6bf5; font-weight: 600; }
+
+/* 节日 / 休息 / 调休 小标 */
+.tag {
+  margin-left: 8rpx;
+  padding: 1rpx 8rpx;
+  border-radius: 6rpx;
+  font-size: 19rpx;
+  line-height: 26rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag-fest {
+  background: #fdecec;
+  color: #d23b3b;
+}
+
+.tag-rest {
+  background: #e9f7ef;
+  color: #12a150;
+}
+
+.tag-work {
+  background: #eaf0ff;
+  color: #3f6bf5;
+}
+
+.d-lunar {
+  font-size: 20rpx;
+  color: #9aa0aa;
+  margin-top: 2rpx;
+}
+
+.d-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 25rpx;
+  line-height: 34rpx;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.d-chars {
+  font-size: 20rpx;
+  color: #b3b7bf;
+  margin-left: 12rpx;
+  flex-shrink: 0;
+}
+
+/* 搜索结果卡 */
+.sec-card {
+  background: #fff;
+  margin: 12rpx 24rpx 0;
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
+}
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10rpx;
+  border-bottom: 1rpx solid #f0f1f4;
+}
+
+.sec-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.sec-more {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.sec-more.link {
+  color: var(--primary);
+}
+
+.empty.big {
+  padding: 120rpx 0;
+}
+
+/* 弹层 */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  max-height: 92vh;
+  box-sizing: border-box;
+}
+
+/* 选月份面板：4 列格子 */
+.month-mask {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.month-sheet {
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.month-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.month-cell {
+  width: 23%;
+  height: 96rpx;
+  line-height: 96rpx;
+  text-align: center;
+  margin-bottom: 14rpx;
+  border-radius: 14rpx;
+  background: #f4f5f7;
+  color: var(--text-2);
+  font-size: 28rpx;
+}
+
+.month-cell-on {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2rpx #c7d3ff;
+}
+
+.month-cell:active {
+  background: #e9ebf0;
+}
+
+/* 查看态：正文直接读 */
+.diary-read {
+  min-height: 240rpx;
+  max-height: 52vh;
+  overflow-y: auto;
+  background: #f7f8fa;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  line-height: 44rpx;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-sizing: border-box;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.sheet-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.sheet-close {
+  font-size: 26rpx;
+  color: var(--text-3);
+}
+
+.diary-area {
+  width: 100%;
+  height: 460rpx;
+  background: #f7f8fa;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  line-height: 40rpx;
+  box-sizing: border-box;
+}
+
+.diary-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+}
+
+.dlen {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.row-btns {
+  display: flex;
+  align-items: center;
+}
+
+.small-btn {
+  height: 68rpx;
+  font-size: 26rpx;
+  padding: 0 26rpx;
+  border-radius: 14rpx;
+  margin-left: 14rpx;
+}
+
+/* 分页加载提示 */
+.more-tip {
+  text-align: center;
+  color: var(--text-3);
+  font-size: 24rpx;
+  padding: 28rpx 0 40rpx;
+}
+.more-tip text {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+}
+

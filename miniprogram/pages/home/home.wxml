@@ -1,0 +1,282 @@
+<view class="wrap">
+  <!-- 月份头：点年月可选任意日期跳转 -->
+  <view class="cal-head">
+    <picker mode="date" fields="day" value="{{selectedDate || todayStr}}" start="2000-01-01" end="2099-12-31" bindchange="onJumpDate">
+      <view class="ym">{{year}} 年 {{month}} 月 <text class="ym-arrow">▾</text></view>
+    </picker>
+    <view class="head-actions">
+      <view class="pill" bindtap="prevMonth">‹</view>
+      <view class="pill today-pill" bindtap="goToday">今天</view>
+      <view class="pill" bindtap="nextMonth">›</view>
+      <view class="pill add-pill" bindtap="addToday">＋</view>
+    </view>
+  </view>
+
+  <view class="sum-line">
+    <text class="s-in">收入 {{monthIncome}}</text>
+    <text class="s-dot">·</text>
+    <text class="s-ex">支出 {{monthExpense}}</text>
+    <text class="s-dot">·</text>
+    <text class="s-cnt">{{monthCount}} 笔</text>
+  </view>
+
+  <!-- 星期表头 -->
+  <view class="weekdays">
+    <view wx:for="{{weekdays}}" wx:key="*this" class="wd {{index > 4 ? 'we' : ''}}">{{item}}</view>
+  </view>
+
+  <!-- 日历网格：点任意一天弹「日记 / 账本」编辑框 -->
+  <view class="grid" bindtouchstart="onGridTouchStart" bindtouchend="onGridTouchEnd">
+    <view
+      wx:for="{{cells}}"
+      wx:key="key"
+      class="cell {{item.inMonth ? '' : 'out'}} {{item.isToday ? 'today' : ''}} {{item.dateStr === selectedDate ? 'sel' : ''}} {{item.miss ? 'miss' : ''}}"
+      data-date="{{item.dateStr}}"
+      data-in="{{item.inMonth}}"
+      bindtap="tapDay"
+    >
+      <text class="day">{{item.day}}</text>
+      <text class="cell-tag {{item.tag}}" wx:if="{{item.inMonth && item.tagName}}">{{item.tagName}}</text>
+      <text class="lunar {{item.lunarFest ? 'fest' : ''}}" wx:if="{{item.inMonth}}">{{item.lunarText}}</text>
+      <view class="dots" wx:if="{{item.inMonth}}">
+        <view wx:if="{{item.hasDiary}}" class="dot d-diary"></view>
+        <view wx:if="{{item.income > 0}}" class="dot d-in"></view>
+        <view wx:if="{{item.expense > 0}}" class="dot d-ex"></view>
+      </view>
+      <view class="cell-text" wx:if="{{item.inMonth && item.diaryText}}">{{item.diaryText}}</view>
+      <view class="cell-money" wx:if="{{item.inMonth}}">
+        <text wx:if="{{item.incomeText}}" class="m-in">{{item.incomeText}}</text>
+        <text wx:if="{{item.expenseText}}" class="m-ex">{{item.expenseText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="loading-tip" wx:if="{{loading}}">正在加载…</view>
+  <view class="loading-tip err" wx:if="{{loadError}}">{{loadError}}</view>
+
+  <!-- 连不上 / 未登录时只挂提示条，日历照常显示 -->
+  <view class="banner" wx:if="{{offline}}">
+    <text class="banner-txt">{{needLogin ? '还没有登录，账目和日记拉不到' : (loadError || '没连上服务器')}}</text>
+    <text class="banner-act" bindtap="openMine">去设置</text>
+  </view>
+
+  <!-- 生日 / 纪念日提醒：放在日历下面、账本统计上面 -->
+  <view class="anniv-card" wx:if="{{upcoming.length}}" bindtap="goAnniv">
+    <view class="an-head">
+      <text class="an-title">{{upcomingHead}}</text>
+      <text class="an-more">管理 ›</text>
+    </view>
+    <view class="an-row" wx:for="{{upcoming}}" wx:key="id">
+      <text class="an-name">{{item.name}}</text>
+      <text class="an-date">{{item.dateText}}</text>
+      <text class="an-left {{item.daysLeft === 0 ? 'an-today' : ''}}">{{item.whenText}}</text>
+    </view>
+    <view class="an-foot" wx:if="{{upcomingFoot}}">{{upcomingFoot}}</view>
+  </view>
+
+  <!-- 本月账目统计（整卡可点，直接去账本页） -->
+  <view class="sec-card" bindtap="goAccountTab">
+    <view class="sec-head">
+      <text class="sec-title">{{month}} 月账目</text>
+      <text class="sec-more link">共 {{monthCount}} 笔 · 明细 ›</text>
+    </view>
+    <view class="stat-row">
+      <view class="stat-cell">
+        <text class="st-num in">{{statsIncome}}</text>
+        <text class="st-lb">收入</text>
+      </view>
+      <view class="stat-cell">
+        <text class="st-num ex">{{statsExpense}}</text>
+        <text class="st-lb">支出</text>
+      </view>
+      <view class="stat-cell">
+        <text class="st-num">{{statsBalance}}</text>
+        <text class="st-lb">结余</text>
+      </view>
+    </view>
+    <view wx:if="{{!hasStats}}" class="empty small">本月还没有记账</view>
+    <view class="cat-list" wx:if="{{hasStats}}">
+      <view class="cat-row" wx:for="{{stats}}" wx:key="key">
+        <text class="cat-name">{{item.category}}</text>
+        <text class="cat-cnt">{{item.count}} 笔</text>
+        <text class="cat-amt {{item.cls}}">{{item.totalText}}</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<tabbar active="home" />
+
+<!-- 当天弹层：日记 + 账本
+     1.20.16：遮罩拆成单独一层，弹层内部的滚动和拖动不再被 catchtouchmove 拦掉 -->
+<view class="mask" wx:if="{{sheetShow}}">
+  <view class="mask-bg" bindtap="closeSheet" catchtouchmove="stopTouch"></view>
+  <view class="sheet day-sheet" catchtap="stopTouch" style="{{sheetStyle}}">
+    <view class="sheet-head">
+      <view class="sh-left">
+        <text class="sheet-title">{{sheetLabel}}</text>
+        <text class="sh-money">收 {{dayIncome}} · 支 {{dayExpense}}</text>
+      </view>
+      <text class="sheet-close" bindtap="closeSheet">关闭</text>
+    </view>
+
+    <view class="sheet-tabs">
+      <view class="sheet-tab {{sheetTab === 'diary' ? 'on' : ''}}" data-tab="diary" bindtap="switchSheetTab">日记</view>
+      <view class="sheet-tab {{sheetTab === 'account' ? 'on' : ''}}" data-tab="account" bindtap="switchSheetTab">账本</view>
+    </view>
+
+    <!-- 日记：有正文先看，点「编辑」才进编辑 -->
+    <view class="sheet-body">
+      <block wx:if="{{sheetTab === 'diary'}}">
+        <block wx:if="{{!diaryEditing}}">
+          <view class="diary-read" bindtap="editDiary">{{diaryContent}}</view>
+        </block>
+        <block wx:else>
+          <textarea
+            class="diary-area"
+            value="{{diaryContent}}"
+            placeholder="这一天想记点什么…"
+            maxlength="20000"
+            auto-height="{{false}}"
+            adjust-position="{{false}}"
+            cursor-spacing="24"
+            bindkeyboardheightchange="onKbHeight"
+            bindinput="onDiaryInput"
+            bindblur="onKbBlur"
+          ></textarea>
+        </block>
+      </block>
+
+      <!-- 账本 -->
+      <block wx:if="{{sheetTab === 'account'}}">
+        <view class="sub-title">当天账目</view>
+        <view wx:if="{{!dayRecords.length}}" class="empty small">这一天还没有账目</view>
+        <view class="rec-list">
+          <view class="rec" wx:for="{{dayRecords}}" wx:key="id">
+            <view class="rec-main">
+              <text class="rec-cat">{{item.category}}</text>
+              <text class="rec-book">{{item.book}}</text>
+              <text class="rec-remark" wx:if="{{item.remark}}">{{item.remark}}</text>
+            </view>
+            <text class="rec-amt {{item.amountClass}}">{{item.amountText}}</text>
+            <view class="rec-del" data-id="{{item.id}}" catchtap="deleteRecord">删</view>
+          </view>
+        </view>
+
+        <view class="sub-title">记一笔</view>
+        <view class="type-tabs">
+          <view class="type-tab {{editorType === 'expense' ? 'on-ex' : ''}}" data-type="expense" bindtap="switchType">支出</view>
+          <view class="type-tab {{editorType === 'income' ? 'on-in' : ''}}" data-type="income" bindtap="switchType">收入</view>
+        </view>
+
+        <view class="field">
+          <view class="field-label">金额</view>
+          <input class="input amount-input" type="digit" placeholder="0.00" value="{{editorAmount}}" adjust-position="{{false}}" bindkeyboardheightchange="onKbHeight" bindblur="onKbBlur" bindinput="onAmountInput" />
+        </view>
+
+        <view class="field">
+          <view class="field-label">记到哪个账本</view>
+          <view class="cat-wrap">
+            <view
+              wx:for="{{bookOptions}}"
+              wx:key="name"
+              class="cat {{editorBook === item.name ? 'cat-on' : ''}}"
+              data-name="{{item.name}}"
+              bindtap="pickEditorBook"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="field">
+          <view class="field-label">分类<text class="field-aside" bindtap="toggleCatEdit">{{catEdit ? '完成' : '＋ 自定义'}}</text></view>
+
+          <!-- 正常态：点一下选分类 -->
+          <view wx:if="{{!catEdit}}" class="cat-wrap">
+            <view
+              wx:for="{{editorCats}}"
+              wx:key="*this"
+              class="cat {{editorCategory === item ? 'cat-on' : ''}}"
+              data-cat="{{item}}"
+              bindtap="pickCategory"
+            >{{item}}</view>
+            <view wx:if="{{catMore}}" class="cat cat-more" bindtap="toggleCatExpand">{{catExpand ? '收起 ▴' : '更多 ▾'}}</view>
+          </view>
+
+          <!-- 编辑态：手柄拖动排序 · 输入框改名 · 右上角 × 删除 -->
+          <view wx:else class="cat-edit">
+            <view class="cat-edit-grid">
+              <view
+                wx:for="{{editCats}}"
+                wx:key="id"
+                class="cat-cell {{dragIndex === index ? 'cat-cell-drag' : ''}} {{dropIndex === index && dragIndex !== index ? 'cat-cell-drop' : ''}}"
+                style="{{dragIndex === index ? 'transform: translate(' + dragDX + 'px,' + dragDY + 'px); z-index: 9;' : ''}}"
+              >
+                <view
+                  class="cat-grip {{gripPress === index ? 'cat-grip-on' : ''}}"
+                  data-index="{{index}}"
+                  catchtouchstart="onCatGripStart"
+                  catchtouchmove="onCatGripMove"
+                  catchtouchend="onCatGripEnd"
+                  catchtouchcancel="onCatGripEnd"
+                ></view>
+                <input
+                  class="cat-name-input"
+                  value="{{item.name}}"
+                  data-index="{{index}}"
+                  maxlength="8"
+                  bindinput="onCatNameInput"
+                  bindblur="saveCatName"
+                  bindconfirm="saveCatName"
+                  confirm-type="done"
+                />
+                <view class="cat-del" data-index="{{index}}" catchtap="deleteCat">×</view>
+              </view>
+            </view>
+            <view class="cat-add-row">
+              <input
+                class="cat-add-input"
+                placeholder="新分类名，最多 8 个字"
+                placeholder-class="ph"
+                value="{{newCatName}}"
+                maxlength="8"
+                bindinput="onNewCatInput"
+                bindconfirm="addCat"
+                confirm-type="done"
+              />
+              <view class="cat-add-btn {{newCatName ? '' : 'off'}}" bindtap="addCat">添加</view>
+            </view>
+            <view class="cat-edit-tip">按住左边的三横直接拖就行，不用等；改完名字点空白处保存</view>
+          </view>
+        </view>
+
+        <view class="field">
+          <view class="field-label">备注（可不填）</view>
+          <input class="input" placeholder="例如：早餐、打车" value="{{editorRemark}}" adjust-position="{{false}}" bindkeyboardheightchange="onKbHeight" bindblur="onKbBlur" bindinput="onRemarkInput" />
+        </view>
+      </block>
+    </view>
+
+    <!-- 底部按钮固定，不跟着内容滚出屏幕 -->
+    <view class="sheet-foot">
+      <block wx:if="{{sheetTab === 'diary'}}">
+        <text class="dlen">{{diaryLen}} 字</text>
+        <view class="row-btns">
+          <block wx:if="{{!diaryEditing}}">
+            <view class="btn btn-plain small-btn" wx:if="{{diaryContent}}" bindtap="deleteDiary">清空</view>
+            <view class="btn btn-primary small-btn" bindtap="editDiary">{{diaryContent ? '编辑' : '写日记'}}</view>
+          </block>
+          <block wx:else>
+            <view class="btn btn-plain small-btn" wx:if="{{diarySaved}}" bindtap="cancelDiary">取消</view>
+            <view class="btn btn-primary small-btn" bindtap="saveDiary">{{diarySaving ? '保存中…' : '保存日记'}}</view>
+          </block>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="foot-row">
+          <view class="btn btn-plain sheet-btn" data-more="1" bindtap="submitAccount">再记一笔</view>
+          <view class="btn btn-primary sheet-btn" data-more="0" bindtap="submitAccount">{{saving ? '保存中…' : '保存'}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

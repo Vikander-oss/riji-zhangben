@@ -1,0 +1,422 @@
+.wrap {
+  padding: 0 0 180rpx;
+}
+
+.hero {
+  padding: 40rpx 32rpx 32rpx;
+}
+
+.hero-name {
+  font-size: 40rpx;
+  font-weight: 600;
+}
+
+.hero-sub {
+  font-size: 24rpx;
+  color: var(--text-3);
+  margin-top: 10rpx;
+}
+
+.hero-money {
+  margin-top: 16rpx;
+  display: flex;
+}
+
+.hm-in {
+  font-size: 24rpx;
+  color: var(--green);
+  margin-right: 24rpx;
+}
+
+.hm-ex {
+  font-size: 24rpx;
+  color: var(--red);
+}
+
+.kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.kv:last-child {
+  border-bottom: none;
+}
+
+.k {
+  font-size: 27rpx;
+  color: var(--text-2);
+  flex: none;
+  margin-right: 24rpx;
+}
+
+.v {
+  font-size: 25rpx;
+  color: var(--text);
+  text-align: right;
+  word-break: break-all;
+}
+
+.v.link {
+  color: var(--primary);
+}
+
+.edit-box {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.edit-btns {
+  display: flex;
+  margin-top: 20rpx;
+}
+
+.btn.small {
+  height: 72rpx;
+  font-size: 26rpx;
+  padding: 0 40rpx;
+  margin-right: 16rpx;
+  border-radius: 14rpx;
+}
+
+.mt {
+  margin-top: 20rpx;
+}
+
+.hint {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 16rpx;
+  line-height: 32rpx;
+}
+
+.logout {
+  margin: 8rpx 24rpx 0;
+  height: 88rpx;
+}
+
+.foot {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+  padding: 32rpx 48rpx;
+  line-height: 34rpx;
+}
+
+/* ---------- 写日记提醒 ---------- */
+.rem-btns {
+  display: flex;
+  margin: 16rpx 0 8rpx;
+}
+.rem-btns .btn {
+  flex: 1;
+  margin-right: 16rpx;
+  text-align: center;
+}
+.rem-btns .btn:last-child {
+  margin-right: 0;
+}
+.v.ok {
+  color: #1f9d55;
+  font-weight: 600;
+}
+.v.warn {
+  color: #c0503c;
+}
+
+.kv-right {
+  display: flex;
+  align-items: center;
+}
+.clear-mini {
+  font-size: 20rpx;
+  color: #b3b7bf;
+  border: 1rpx solid #e3e5ea;
+  border-radius: 8rpx;
+  padding: 2rpx 10rpx;
+  margin-left: 14rpx;
+}
+.clear-mini:active {
+  color: var(--red);
+  border-color: #f0c9c1;
+}
+
+.link {
+  color: var(--primary);
+  font-size: 25rpx;
+  /* 小字链接留出够大的点按区，避免只有一行字高、手指点不中 */
+  padding: 12rpx 0 12rpx 24rpx;
+}
+
+/* ---------- 账本管理 ---------- */
+.bk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.bk-row:last-child {
+  border-bottom: none;
+}
+
+.bk-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.bk-name-line {
+  display: flex;
+  align-items: center;
+}
+
+.bk-name {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.bk-tag {
+  font-size: 19rpx;
+  color: var(--text-3);
+  background: #f2f3f5;
+  border-radius: 6rpx;
+  padding: 2rpx 8rpx;
+  margin-left: 10rpx;
+}
+
+.bk-sub {
+  display: block;
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 6rpx;
+}
+
+.bk-ops {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.op {
+  font-size: 23rpx;
+  color: var(--primary);
+  padding: 6rpx 10rpx;
+}
+
+.op.warn {
+  color: #c0503c;
+}
+
+/* ---------- 生日 / 纪念日管理 ---------- */
+.an-item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.an-item:last-child {
+  border-bottom: none;
+}
+
+.an-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.an-line1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.an-name2 {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.an-tag {
+  font-size: 19rpx;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 6rpx;
+  padding: 2rpx 8rpx;
+  margin-left: 10rpx;
+}
+
+.an-age {
+  font-size: 21rpx;
+  color: var(--text-3);
+  margin-left: 10rpx;
+}
+
+.an-sub {
+  display: block;
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 6rpx;
+}
+
+.an-right {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-left: 12rpx;
+}
+
+.an-left2 {
+  font-size: 23rpx;
+  color: #b9762a;
+}
+
+.an-left2.on {
+  color: #fff;
+  background: #e8903a;
+  border-radius: 18rpx;
+  padding: 3rpx 14rpx;
+  font-weight: 600;
+}
+
+.an-del {
+  font-size: 22rpx;
+  color: var(--text-3);
+  background: #f5f6f8;
+  border-radius: 8rpx;
+  padding: 8rpx 12rpx;
+  margin-left: 12rpx;
+}
+
+/* 添加/修改弹层 */
+.anniv-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.anniv-sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  max-height: 88vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.anniv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.anniv-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.anniv-close {
+  font-size: 26rpx;
+  color: var(--text-3);
+}
+
+.date-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  height: auto;
+  min-height: 84rpx;
+  padding: 12rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.dl-main {
+  display: flex;
+  align-items: center;
+  font-size: 30rpx;
+  color: var(--text-1);
+}
+
+.dl-sub {
+  font-size: 24rpx;
+  color: #a4825b;
+  margin-top: 4rpx;
+}
+
+.date-arrow {
+  color: var(--text-3);
+  margin-left: 8rpx;
+}
+
+.kind-wrap {
+  display: flex;
+  margin-top: 4rpx;
+}
+
+.kind {
+  padding: 0 28rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  border-radius: 32rpx;
+  background: #f2f3f5;
+  color: var(--text-2);
+  font-size: 26rpx;
+  margin-right: 14rpx;
+}
+
+.kind.kind-on {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.cal-wrap {
+  display: flex;
+  margin-top: 4rpx;
+}
+
+.cal {
+  flex: 1;
+  height: 68rpx;
+  line-height: 68rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  background: #f2f3f5;
+  color: var(--text-2);
+  font-size: 27rpx;
+  margin-right: 16rpx;
+}
+
+.cal:last-child {
+  margin-right: 0;
+}
+
+.cal.cal-on {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.cal-hint {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: var(--text-3);
+  line-height: 34rpx;
+}
+
+.anniv-btns {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 28rpx;
+}

@@ -1,0 +1,87 @@
+<view class="wrap">
+  <view class="seg">
+    <view class="seg-item {{filter === item.v ? 'on' : ''}}" wx:for="{{filters}}" wx:key="v" data-v="{{item.v}}" bindtap="setFilter">
+      {{item.label}}<text class="seg-count" wx:if="{{item.v === 'all'}}">{{counts.all}}</text>
+      <text class="seg-count" wx:if="{{item.v === 'birthday'}}">{{counts.birthday}}</text>
+      <text class="seg-count" wx:if="{{item.v === 'anniv'}}">{{counts.anniv}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">
+      <text>{{filter === 'birthday' ? '生日' : (filter === 'anniv' ? '纪念日' : '生日 / 纪念日')}}</text>
+      <view class="link" bindtap="addAnniv">＋ 添加</view>
+    </view>
+    <view wx:if="{{!list.length}}" class="hint">
+      {{filter === 'birthday' ? '还没有生日。添加上家里人的生日，主页会提前提醒，到当天还会写进推送通知。' : (filter === 'anniv' ? '还没有纪念日。加上结婚纪念日、相识纪念日等，主页会提前提醒。' : '加上家里人的生日和纪念日，主页会提前提醒，到当天还会写进推送通知。')}}
+    </view>
+    <view class="an-item" wx:for="{{list}}" wx:key="id">
+      <view class="an-main" data-id="{{item.id}}" bindtap="editAnniv">
+        <view class="an-line1">
+          <text class="an-name2">{{item.name}}</text>
+          <text class="an-tag">{{item.kindText}}</text>
+          <text class="an-age" wx:if="{{item.ageText}}">{{item.ageText}}</text>
+        </view>
+        <text class="an-sub">{{item.dateText}} · {{item.repeatText}}{{item.aheadText ? ' · ' + item.aheadText : ''}} {{item.remindTime}} 提醒{{item.note ? ' · ' + item.note : ''}}</text>
+      </view>
+      <view class="an-right">
+        <text class="an-left2 {{item.daysLeft === 0 ? 'on' : ''}}">{{item.leftText}}</text>
+        <view class="an-del" data-id="{{item.id}}" catchtap="deleteAnniv">删</view>
+      </view>
+    </view>
+    <view class="hint">
+      日期就是普通公历的几几年几月几日：年列后面是那一年的农历干支，月列后面是这天的农历月，日列后面是这天的农历日，三列拼起来就是完整农历。提醒可以先选按公历、按农历或都提醒，再选提前几个档位（可多选，至少一个）、几点推。
+    </view>
+  </view>
+</view>
+
+<!-- 添加 / 修改生日纪念日 -->
+<view class="anniv-mask" wx:if="{{annivShow}}" bindtap="closeAnniv">
+  <view class="anniv-sheet" catchtap="stopTouch">
+    <view class="anniv-head">
+      <text class="anniv-title">{{annivId ? '改一下' : '添加日子'}}</text>
+      <text class="anniv-close" bindtap="closeAnniv">关闭</text>
+    </view>
+
+    <view class="field-label">名字</view>
+    <input class="input" value="{{aName}}" bindinput="onAName" placeholder="例如：妈妈、结婚纪念" maxlength="20" />
+
+    <view class="field-label mt">日期（生日填出生年份，可算岁数）</view>
+    <picker mode="multiSelector" range="{{[years, months, days]}}" value="{{[aY, aM, aD]}}" bindchange="onDateChange" bindcolumnchange="onDateColumn">
+      <view class="input date-line">
+        <view class="dl-main">{{datePreview}}<text class="date-arrow">▾</text></view>
+        <view class="dl-sub" wx:if="{{lunarPreview}}">{{lunarPreview}}</view>
+      </view>
+    </picker>
+    <view class="cal-hint">三列都是公历年 / 月 / 日，每一列后面跟着这一天真实的农历：年列是干支（庚午），月列是农历月（六月），日列是农历日（廿五）。公历一个月会跨两个农历月，农历跟着你选的那天走。</view>
+
+    <view class="field-label mt">按哪种历提醒</view>
+    <view class="cal-wrap">
+      <view wx:for="{{repeats}}" wx:key="v" class="cal {{aRepeat === item.v ? 'cal-on' : ''}}" data-v="{{item.v}}" bindtap="pickRepeat">{{item.label}}</view>
+    </view>
+    <view class="cal-hint">按农历：每年到了这一天的农历月日就提醒（农历生日选这个）。都提醒：公历、农历两个日子各推一次。</view>
+
+    <view class="field-label mt">提前多久提醒（可多选）</view>
+    <view class="cal-wrap ahead-wrap">
+      <view wx:for="{{aheads}}" wx:key="v" class="cal {{item.on ? 'cal-on' : ''}}" data-v="{{item.v}}" bindtap="pickAhead">{{item.label}}</view>
+    </view>
+
+    <view class="field-label mt">几点提醒</view>
+    <picker mode="time" value="{{aRemind}}" bindchange="onRemindChange">
+      <view class="input date-line">{{aRemind}}<text class="date-arrow">▾</text></view>
+    </picker>
+
+    <view class="field-label mt">类型</view>
+    <view class="kind-wrap">
+      <view wx:for="{{kinds}}" wx:key="key" class="kind {{aKind === item.key ? 'kind-on' : ''}}" data-kind="{{item.key}}" bindtap="pickKind">{{item.label}}</view>
+    </view>
+
+    <view class="field-label mt">备注（可不填）</view>
+    <input class="input" value="{{aNote}}" bindinput="onANote" placeholder="例如：别忘了买蛋糕" maxlength="50" />
+
+    <view class="anniv-btns">
+      <view class="btn btn-plain small" wx:if="{{annivId}}" data-id="{{annivId}}" bindtap="deleteAnniv">删除</view>
+      <view class="btn btn-primary small" bindtap="saveAnniv">{{aSaving ? '保存中…' : '保存'}}</view>
+    </view>
+  </view>
+</view>

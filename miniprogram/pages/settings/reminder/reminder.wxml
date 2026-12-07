@@ -1,0 +1,113 @@
+<view class="wrap">
+  <view class="card">
+    <view class="card-title"><text>写日记提醒</text></view>
+
+    <view class="kv">
+      <text class="k">每天提醒</text>
+      <switch checked="{{reminderOn}}" bindchange="toggleReminder" color="#3f6bf5" />
+    </view>
+
+    <picker mode="multiSelector" value="{{timeIndex}}" range="{{timeRange}}" bindchange="onTimeChange">
+      <view class="kv">
+        <text class="k">提醒时间</text>
+        <text class="v link">{{reminderTime}} ›</text>
+      </view>
+    </picker>
+
+    <view class="kv">
+      <text class="k">可发条数</text>
+      <view class="kv-right">
+        <text class="v {{quota > 0 ? 'ok' : 'warn'}}">{{quotaText}}</text>
+        <view class="clear-mini" bindtap="clearSubscribe">清空</view>
+      </view>
+    </view>
+
+    <view class="kv" wx:if="{{wxTmpl}}">
+      <text class="k">微信侧订阅开关</text>
+      <text class="v {{subState === 'accept' ? 'ok' : (subState === 'unset' ? '' : 'warn')}}">{{subStateText}}</text>
+    </view>
+
+    <view class="hint warn" wx:if="{{subState === 'reject' || subState === 'ban' || !mainSwitch}}">
+      微信记住了「拒绝」，再点「订阅提醒」不会弹窗、条数也不涨（这是微信文档写明的一次性订阅规则：勾过「总是保持以上选择」后保持上次选择）。改法：小程序右上角「…」→ 设置 → 把订阅消息改成允许，再回来点订阅。
+    </view>
+
+    <view class="hint" wx:if="{{needResub}}">
+      <text class="warn">订阅关系已失效（微信返回 43101，多半是条数用完了或被取消）：点下面「订阅提醒」重新授权一次。</text>
+    </view>
+
+    <view class="hint">{{needText}}{{daysText ? '；按现在这些条数约够 ' + daysText : ''}}{{lastOkText ? '；上次成功发送 ' + lastOkText : ''}}</view>
+
+    <view class="rem-btns">
+      <view class="btn btn-primary small" bindtap="subscribeOne">{{busy ? '处理中…' : '订阅提醒（+1 条）'}}</view>
+      <view class="btn btn-ghost small" bindtap="testPush">{{testing ? '发送中…' : '发送测试（扣 1 条）'}}</view>
+    </view>
+
+    <view class="hint warn" wx:if="{{pendingCount > 0}}">本地还记着 {{pendingCount}} 条没上报成功，下次进这页会自动补记，不用重复点。</view>
+
+    <view class="hint" wx:if="{{testMsg}}">
+      <text class="{{testOk ? 'ok' : 'warn'}}">测试结果：{{testMsg}}</text>
+    </view>
+    <view class="hint">
+      额度单位是「条」，不是天：点一次「订阅提醒」= 一次授权 = 1 条，同一天有几件事就发几条。
+      想多攒就多点几次；勾了「总是保持以上选择」之后不再弹窗，点一次仍然只加 1 条。
+      「发送测试」也会真的扣 1 条；时间按 15 分钟一档，只能选 00 / 15 / 30 / 45 分。
+    </view>
+    <view class="hint" wx:if="{{alwaysSub}}">已保持允许：下次点「订阅提醒」不会再弹授权窗，但依然一次只加 1 条。</view>
+
+    <view class="kv" wx:if="{{reminderLastErr}}">
+      <text class="k">上次失败</text>
+      <text class="v warn">{{reminderLastErr}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">
+      <text>微信参数</text>
+      <text class="v {{wxReady ? 'ok' : 'warn'}}">{{wxReady ? '已配置' : '待配置'}}</text>
+    </view>
+    <view class="hint" wx:if="{{!wxReady}}">
+      这台 NAS 还不能直接调微信接口。需要 AppID、AppSecret 和订阅消息模板 ID，三者缺一不可。
+    </view>
+    <view class="kv" bindtap="toggleWx">
+      <text class="k">编辑参数</text>
+      <text class="v link">{{showWx ? '收起' : '去填写'}} ›</text>
+    </view>
+
+    <view class="edit-box" wx:if="{{showWx}}">
+      <block wx:if="{{isAdmin}}">
+        <view class="field-label">AppID</view>
+        <input class="input" value="{{wxAppid}}" bindinput="onWxAppid" placeholder="wx 开头，如 wx17dc264e62753193" />
+        <view class="field-label mt">AppSecret</view>
+        <input class="input" password="{{true}}" value="{{wxSecret}}" bindinput="onWxSecret" placeholder="已保存过就留空" />
+      </block>
+      <view class="hint" wx:else>普通账号不能修改 AppID / AppSecret，通知使用管理员在这台 NAS 上配置的全站微信参数。</view>
+
+      <view class="field-label mt">订阅消息模板 ID</view>
+      <input class="input" value="{{wxTmpl}}" disabled="{{!isAdmin}}" bindinput="onWxTmpl" placeholder="填「每日记录提醒」模板，字段 date1 / thing2" />
+      <view class="hint">模板标题应为「每日记录提醒」，只有日期和记录内容两个字段（date1、thing2）。日记提醒、生日、纪念日共用这一条模板，靠内容文案区分。</view>
+
+      <view class="field-label mt">通知点开后打开哪个版本</view>
+      <view class="kind-wrap">
+        <view wx:for="{{states}}" wx:key="v" class="kind {{wxState === item.v ? 'kind-on' : ''}}" data-v="{{item.v}}" bindtap="pickWxState">{{item.label}}</view>
+      </view>
+      <view class="edit-btns" wx:if="{{isAdmin}}">
+        <view class="btn btn-primary small" bindtap="saveWx">保存微信参数</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">
+      <text>一键自检</text>
+      <text class="v link" bindtap="runDiagnose">{{diagRunning ? '检测中…' : '开始 ›'}}</text>
+    </view>
+    <view class="hint">收不到提醒时先点这里。它会在 NAS 上依次验：微信参数、出网取 token、模板字段、openid、剩余条数、上次结果，哪一步断了直接告诉你。</view>
+    <view class="hint" wx:if="{{diagSummary}}">
+      <text class="{{diagSteps.length && diagSummary.indexOf('卡在') === -1 ? 'ok' : 'warn'}}">{{diagSummary}}</text>
+    </view>
+    <view class="diag-row" wx:for="{{diagSteps}}" wx:key="name">
+      <text class="diag-name {{item.ok ? 'ok' : 'warn'}}">{{item.ok ? '✓' : '✕'}} {{item.name}}</text>
+      <text class="diag-detail">{{item.detail}}</text>
+    </view>
+  </view>
+</view>
